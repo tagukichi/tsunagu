@@ -111,21 +111,27 @@ h1, h2, h3, p { margin: 0; }
   border-bottom: 1px solid var(--line);
 }
 .site-header__inner {
-  display: flex;
+  /* 左：ロゴ＋TOPページへ戻る／中央：ページ名／右：ボタン（ページ名は左右の幅をそろえて中央に置く） */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  min-height: 92px;
+  column-gap: 16px;
+  padding-block: 2px;
 }
-/* ロゴ＋その下の「TOPページへ戻る」テキスト */
+.site-brand { grid-column: 1; justify-self: start; }
+.site-title { grid-column: 2; text-align: center; }
+.header-actions,
+.header-toggle { grid-column: 3; grid-row: 1; justify-self: end; }
+/* ロゴ＋その右の「TOPページへ戻る」テキスト */
 .site-logo {
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0;
+  gap: 10px;
   transition: opacity .15s ease;
 }
 .site-logo:hover { opacity: .8; }
-.site-logo__img { display: block; height: 88px; width: auto; margin-bottom: -4px; }
+.site-logo__img { display: block; height: 84px; width: auto; }
 .site-logo__caption {
   font-size: 11.5px;
   font-weight: 700;
@@ -138,8 +144,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .site-logo:hover .site-logo__caption { color: var(--brand-dark); }
 
-/* ロゴの右にページ名（会員限定依頼ページ） */
-.site-brand { display: inline-flex; flex: none; align-items: center; gap: 16px; }
+/* ページ名（会員限定依頼ページ）：ヘッダーの中央 */
+.site-brand { display: inline-flex; align-items: center; }
 .site-title {
   margin: 0;
   font-size: 21px;
@@ -446,7 +452,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- 7. サービスカード ---------- */
 /* 6枚のカードの上下の余白：画面の高さに応じて 14〜36px（低い画面でも1画面に収まる範囲） */
-.services { padding-block: clamp(14px, 2.5vh, 36px); background: #fff; }
+.services { padding-block: clamp(14px, 2.2vh, 36px); background: #fff; }
 .services__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -462,7 +468,7 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid #2b2b2b;
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  padding: 13px 16px 13px;
+  padding: 12px 16px 12px;
 }
 
 /* カラーテーマ */
@@ -674,20 +680,20 @@ body.admin-bar:not(.login-page) { min-height: calc(100vh - 32px); }
 .site-footer { flex: 1 0 auto; background: #eef2f8; border-top: 1px solid var(--line); padding-top: 8px; }
 /* 見える高さが小さい画面（1366×768のノートPCなど）では、1画面に収めるためタグを隠し、ロゴを一回り小さく */
 @media (min-width: 681px) and (max-height: 760px) {
-  .services { padding-block: 12px; }
-  .topics { padding-block: 6px; margin-bottom: 10px; }
-  .service-card { padding-block: 9px; }
+  .services { padding-block: 10px; }
+  .topics { padding-block: 5px; margin-bottom: 10px; }
+  .service-card { padding-block: 8px; }
   .service-card__tag { display: none; }
   .service-card__head { margin-top: 0; }
-  .site-logo__img { height: 60px; }
+  .site-logo__img { height: 56px; }
   .site-header__inner { min-height: 0; }
 }
 /* さらに低い画面（ブックマークバー表示の1366×768など） */
 @media (min-width: 681px) and (max-height: 640px) {
-  .site-logo__img { height: 54px; }
-  .services { padding-block: 8px; }
+  .site-logo__img { height: 50px; }
+  .services { padding-block: 6px; }
   .topics { padding-block: 5px; margin-bottom: 6px; }
-  .service-card { padding-block: 7px; }
+  .service-card { padding-block: 6px; }
   .services__grid { gap: 10px; }
   .tsg-pickup { --gap: 10px; }
 }
@@ -698,14 +704,14 @@ body.admin-bar:not(.login-page) { min-height: calc(100vh - 32px); }
   justify-content: center;
   column-gap: 18px;
   row-gap: 2px;
-  padding-block: 3px 5px;
+  padding-block: 2px 4px;
   line-height: 1.5;
   text-align: center;
 }
-.site-footer__contact { margin: 0; color: var(--muted); font-size: 13px; }
+.site-footer__contact { margin: 0; color: var(--muted); font-size: 12.5px; }
 .site-footer__contact a { color: var(--brand); font-weight: 700; }
 .site-footer__contact a:hover { text-decoration: underline; }
-.site-footer__copy { color: var(--muted); font-size: 12.5px; }
+.site-footer__copy { color: var(--muted); font-size: 12px; }
 
 /* ---------- モーダル（ポップアップ） ---------- */
 .modal {
@@ -852,7 +858,7 @@ body.is-locked { overflow: hidden; }
 .tsg-pickup__item { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); min-width: 0; }
 .tsg-pickup__link {
   display: block;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 5 / 2;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1386,7 +1392,6 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 
 /* ---------- 11. レスポンシブ ---------- */
 @media (max-width: 900px) {
-  .site-brand { gap: 12px; }
   .site-title { font-size: 17px; }
 }
 
@@ -1399,8 +1404,10 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 @media (max-width: 680px) {
   :root { --gutter: 18px; }
 
-  .site-header__inner { min-height: 60px; }
-  .site-logo__img { height: 54px; margin-bottom: -3px; }
+  /* スマホ：左（ロゴ＋TOPページへ戻る）は必要な幅を取り、残りの中央にページ名 */
+  .site-header__inner { min-height: 60px; column-gap: 8px; grid-template-columns: auto 1fr auto; }
+  .site-logo { gap: 6px; }
+  .site-logo__img { height: 54px; }
   .site-logo__caption { font-size: 10px; }
   .header-toggle { width: 40px; height: 40px; }
 
@@ -1423,7 +1430,6 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
   }
   .header-actions.is-open { display: flex; }
   .btn-header { width: 100%; justify-content: center; padding: 12px 16px; font-size: 14px; gap: 8px; }
-  .site-brand { gap: 10px; }
   .site-title { font-size: 15px; }
   .header-actions .pdf-dropdown { width: 100%; }
   .header-dropdown .pdf-trigger { width: 100%; }
@@ -1509,4 +1515,10 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 @media (max-width: 380px) {
   .service-card__actions { grid-template-columns: 1fr; }
   .info-card__list { gap: 6px; }
+}
+
+/* 小さいスマホ：「TOPページへ戻る」を2行にして、中央のページ名と重ならないように */
+@media (max-width: 420px) {
+  .site-logo__caption { max-width: 6.2em; white-space: normal; line-height: 1.3; }
+  .site-title { font-size: 14px; }
 }

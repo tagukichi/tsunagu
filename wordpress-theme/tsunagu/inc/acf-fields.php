@@ -32,8 +32,8 @@ add_action( 'acf/init', function () {
 	$fields[] = $TAB( 'ヘッダー / 共通' );
 	$fields[] = $F( 'site_logo', 'ロゴ画像（ヘッダー共通）', 'image', array( 'return_format' => 'array', 'instructions' => '未設定時はテーマ同梱ロゴを表示' ) );
 	$fields[] = $F( 'header_title', 'ページ名（ロゴの右に表示）', 'text', array( 'placeholder' => '会員限定依頼ページ' ) );
-	$fields[] = $F( 'header_company_label', '「会社紹介」ボタン ラベル', 'text', array( 'placeholder' => '会社紹介', 'wrapper' => array( 'width' => '40' ) ) );
-	$fields[] = $F( 'header_company_url', '「会社紹介」ボタン リンク先（LPのURL）', 'url', array( 'instructions' => '新しいタブで開きます。', 'wrapper' => array( 'width' => '60' ) ) );
+	$fields[] = $F( 'header_company_label', '「運営会社紹介」ボタン ラベル', 'text', array( 'placeholder' => '運営会社紹介', 'wrapper' => array( 'width' => '40' ) ) );
+	$fields[] = $F( 'header_company_url', '「運営会社紹介」ボタン リンク先（LPのURL）', 'url', array( 'instructions' => '新しいタブで開きます。', 'wrapper' => array( 'width' => '60' ) ) );
 	$fields[] = array(
 		'key'     => 'field_tsg_header_ext_msg',
 		'label'   => '「指定書式」ボタン（クリックで書式を選んでダウンロード）',

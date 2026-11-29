@@ -36,10 +36,10 @@ $title_tag = $is_top ? 'h1' : 'p';
 				<img class="site-logo__img" src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="500" height="500">
 				<span class="site-logo__caption">TOPページへ戻る</span>
 			</a>
-			<?php if ( $title ) : ?>
-				<<?php echo $title_tag; ?> class="site-title"><?php echo esc_html( $title ); ?></<?php echo $title_tag; ?>>
-			<?php endif; ?>
 		</div>
+		<?php if ( $title ) : ?>
+			<<?php echo $title_tag; ?> class="site-title"><?php echo esc_html( $title ); ?></<?php echo $title_tag; ?>>
+		<?php endif; ?>
 		<button type="button" class="header-toggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="header-nav">
 			<span class="header-toggle__bar"></span>
 		</button>

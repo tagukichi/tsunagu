@@ -11,7 +11,7 @@ function tsunagu_defaults() {
 	$d = array(
 		// ヘッダー / 共通
 		'header_title'         => '会員限定依頼ページ',
-		'header_company_label' => '会社紹介',
+		'header_company_label' => '運営会社紹介',
 		'header_forms_label'   => '指定書式',
 		'header_ext1_label'    => '買付証明書',
 		'header_ext2_label'    => '売却合意書',
@@ -123,7 +123,7 @@ function tsunagu_defaults() {
 				'theme'       => 'cyan',
 				'tag'         => '不動産調査AIツール',
 				'title'       => '調速サービス',
-				'desc'        => "住所を入力して、約5分。\n不動産調査業務を効率化するクラウド型ソフトウェア。",
+				'desc'        => "住所を入力して、約15秒。\n不動産調査業務を効率化するクラウド型ソフトウェア。",
 				// 左（大）：資料をプルダウンで表示（新しいタブで開く。URL・PDFは管理画面で設定）
 				'btn1'        => '詳細説明',
 				'forms'       => array(
