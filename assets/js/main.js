@@ -195,18 +195,23 @@
       return vals.join(' / ');
     }
     // 入力欄の直後に置かれた単位表記（万円・円・㎡ など）を拾って確認画面にも表示する
+    // CF7 は入力欄を <span class="wpcf7-form-control-wrap"> で包むので、単位の文字はその囲みの後ろにある
+    function afterField(el) {
+      var wrap = el.closest ? el.closest('.wpcf7-form-control-wrap') : null;
+      return (wrap || el).nextSibling;
+    }
     function unitOf(p) {
       var els = p.querySelectorAll(TEXTISH);
       if (!els.length) return '';
-      var node = els[els.length - 1].nextSibling, t = '';
+      var node = afterField(els[els.length - 1]), t = '';
       while (node && node.nodeType === 3) { t += node.textContent; node = node.nextSibling; }
-      var m = t.trim().match(/^(万円|円|万|㎡|平米|坪|%|年|カ月|ヶ月|日|件|人)/);
+      var m = t.trim().match(/^(万円|円|万|㎡|m²|平米|坪|%|％|年|カ月|ヶ月|日|件|人)/);
       return m ? m[1] : '';
     }
     // 価格欄の単位を「万円」に統一（CF7本文が「円」のままでも表示を合わせる。既に万円なら何もしない）
     function normalizePriceUnits(form) {
       form.querySelectorAll('input[name*="price"]').forEach(function (el) {
-        var node = el.nextSibling;
+        var node = afterField(el);
         while (node && node.nodeType === 3) {
           if (node.textContent.indexOf('円') !== -1 && node.textContent.indexOf('万円') === -1) {
             node.textContent = node.textContent.replace('円', '万円');

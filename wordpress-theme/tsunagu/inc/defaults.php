@@ -47,7 +47,7 @@ function tsunagu_defaults() {
 			1 => array(
 				'theme'       => 'blue',
 				'tag'         => '売却の相談・依頼',
-				'title'       => '売却物件の依頼',
+				'title'       => '売却物件依頼',
 				'desc'        => '売却したい物件のご相談・ご依頼を受け付けています。',
 				'btn1'        => '依頼',
 				'forms'       => array(
@@ -59,9 +59,9 @@ function tsunagu_defaults() {
 				'popup'       => '<p>自社物件の売却や、一般のお客様から預かった物件の売却依頼はこちらからご依頼ください。</p><ul><li>水面下で進めたい</li><li>まずは強気価格で出したい</li><li>仲介手数料を事前に定めた上で案件を出したい。</li></ul><p>など、柔軟なご依頼が可能です。</p>',
 			),
 			2 => array(
-				'theme'       => 'teal',
+				'theme'       => 'red',
 				'tag'         => '仕入・エンド情報',
-				'title'       => '仕入物件の依頼・<br>エンド情報の依頼',
+				'title'       => '仕入物件依頼・エンド情報依頼',
 				'desc'        => '仕入れたい物件や、エンド（購入希望者）情報のご提供をお願いします。',
 				'btn1'        => '依頼',
 				'forms'       => array(
@@ -75,7 +75,7 @@ function tsunagu_defaults() {
 			3 => array(
 				'theme'       => 'green',
 				'tag'         => '工事・リフォーム・派遣',
-				'title'       => '工事の見積・相談・<br>派遣の依頼',
+				'title'       => '工事見積・相談・派遣依頼',
 				'desc'        => '解体、造成、リフォーム、建設工事の見積からご依頼可能。',
 				'btn1'        => '依頼',
 				'forms'       => array(
@@ -89,7 +89,7 @@ function tsunagu_defaults() {
 			4 => array(
 				'theme'       => 'purple',
 				'tag'         => '印刷・制作',
-				'title'       => '名刺・チラシ印刷の依頼',
+				'title'       => '名刺・チラシ印刷依頼',
 				'desc'        => '名刺やチラシなどの印刷物制作をサポートします。',
 				'btn1'        => '面談調整',
 				'forms'       => array(), // 1件以下＝クリックで直接遷移（ACFで form1 を設定）
@@ -102,10 +102,10 @@ function tsunagu_defaults() {
 			5 => array(
 				'theme'       => 'orange',
 				'tag'         => 'Web制作・業務効率化',
-				'title'       => 'HP制作・業務自動化・生成AI研修',
-				'desc'        => 'LP・HP制作から業務の自動化、生成AI研修、自社アプリの開発までご相談いただけます。',
+				'title'       => 'HP制作・業務自動化',
+				'desc'        => 'LP・HP制作から業務の自動化、自社アプリの開発などご相談ください。',
 				// 左（大）：サービス・料金の案内をプルダウンで表示（遷移先は管理画面で設定）
-				'btn1'        => 'サービス料金案内',
+				'btn1'        => '詳細説明',
 				'forms'       => array(
 					array( 'label' => 'LP・HP掲載型', 'url' => '#', 'external' => true ),
 					array( 'label' => '業務自動化の相談', 'url' => '#', 'external' => true ),
@@ -113,7 +113,7 @@ function tsunagu_defaults() {
 					array( 'label' => '自社アプリ開発の相談', 'url' => '#', 'external' => true ),
 				),
 				// 右（小）：申し込みフォームへ直接移動（ポップアップは使わない）
-				'btn2'        => '申し込み',
+				'btn2'        => 'お問い合わせ',
 				'btn2_link'   => array( 'url' => '#', 'external' => false ),
 				'popup_title' => '',
 				'popup'       => '',

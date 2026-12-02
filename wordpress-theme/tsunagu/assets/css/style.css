@@ -484,6 +484,7 @@ h1, h2, h3, p { margin: 0; }
 .service-card[data-theme="purple"] { --c:#7c3aed; --c-bg:#f0eafc; }
 .service-card[data-theme="orange"] { --c:#ed6a14; --c-bg:#fceede; }
 .service-card[data-theme="cyan"]   { --c:#0e93ab; --c-bg:#e1f3f6; }
+.service-card[data-theme="red"]    { --c:#dc2626; --c-bg:#fdecec; }
 
 .service-card__tag {
   align-self: flex-start;
@@ -1141,6 +1142,21 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 .formpage__form textarea { min-height: 130px; resize: vertical; }
+/* 数値欄：CF7で class:price-input を付けると、入力欄を短くして後ろの単位（㎡・%・万円など）を横に並べる */
+.formpage__form input.price-input { width: 12em; max-width: 60%; margin-right: 6px; }
+/* 目立たせたい項目：<p class="cf7-emphasis"> で囲むと、色付きの枠で強調表示 */
+.formpage__form .cf7-emphasis {
+  padding: 12px 14px 14px;
+  background: #fff8e6;
+  border: 1.5px solid #f1c76a;
+  border-left: 5px solid #e8a317;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.formpage__form .cf7-emphasis input,
+.formpage__form .cf7-emphasis textarea,
+.formpage__form .cf7-emphasis select { border-color: #f1c76a; }
 .formpage__form input:focus,
 .formpage__form select:focus,
 .formpage__form textarea:focus {
