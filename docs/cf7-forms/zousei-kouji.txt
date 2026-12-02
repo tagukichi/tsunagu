@@ -1,0 +1,91 @@
+<div class="cf7-input-screen">
+
+<h3>土地について</h3>
+<p>住所<br>[text property-address]</p>
+
+<p>土地面積<br>[text area class:price-input] ㎡</p>
+
+<p>現況<br>
+[checkbox land-status use_label_element exclusive "更地" "建物有り（解体予定）" "建物有り（解体も依頼したい）" "建物有り（解体不要）" "樹木有り"]</p>
+
+<hr>
+<h3>造成の内容</h3>
+<p>1. 造成工事の内容（複数選択可）<br>
+[checkbox work-items use_label_element "盛土・切土" "上水道" "下水道" "外周ブロック" "道路舗装" "砂利・土間" "擁壁工事" "地盤改良" "雨水排水・浸透桝" "その他"]<br>
+その他・詳細：[text work-items-other]</p>
+
+<hr>
+<h3>現地の状況</h3>
+<p>現地調査・立会い（複数選択可）<br>
+[checkbox site-survey use_label_element "現地調査可" "立会い必要" "鍵預かり可"]</p>
+
+<p>前面道路幅員<br>[text road-width class:price-input] m</p>
+
+<p>重機の搬入<br>
+[checkbox machine-access use_label_element exclusive "大型可" "中型まで" "小型のみ" "不明"]</p>
+
+<p>地中埋設物の可能性<br>
+[checkbox buried-object use_label_element exclusive "あり" "なし" "不明"]</p>
+
+<p>埋設物の内容（複数選択可）<br>
+[checkbox buried-detail use_label_element "浄化槽" "井戸" "旧基礎" "産業廃棄物・ガラ"]</p>
+
+<p>残置物<br>
+[checkbox leftover use_label_element exclusive "なし" "少量あり" "多い" "不明"]</p>
+
+<p>3. 地盤調査<br>
+[checkbox ground-survey use_label_element exclusive "未実施" "実施済み（良好）" "実施済み（要改良）"]</p>
+
+<p>4. 高低差・擁壁（複数選択可）<br>
+[checkbox retaining-wall use_label_element "高低差なし" "高低差あり" "既存擁壁あり（良好）" "既存擁壁あり（老朽化・要注意）" "擁壁なし"]</p>
+
+<p>5. 開発許可<br>
+[checkbox permit-dev use_label_element exclusive "必要" "不要" "確認中"]</p>
+
+<p>5. 埋蔵文化財包蔵地<br>
+[checkbox permit-culture use_label_element exclusive "該当する" "該当しない" "確認中"]</p>
+
+<hr>
+<h3>予算・スケジュール</h3>
+<p>工事予算上限<br>
+[text work-budget class:price-input] 万円　※厳重に取扱います</p>
+
+<p>他社への相見積もり状況<br>
+[checkbox competitor use_label_element exclusive "なし" "あり"]<br>
+（ありの場合）社数・比較期限：[text competitor-detail]</p>
+
+<p>物件取引状況（確度）<br>
+[checkbox deal-status use_label_element exclusive "契約前で中止の可能性あり" "契約済だが相見積り中" "発注の可能性が高い"]</p>
+
+<p>造成完了の希望時期<br>[text finish-timing]</p>
+
+<p>その他ご要望・共有事項<br>[textarea remarks]</p>
+
+<hr>
+<h3>資料の添付</h3>
+<p class="dnd-note">地図・謄本・公図・測量図等お持ちの資料を格納ください</p>
+[mfile upload-file-751 filetypes:jpg|jpeg|png|heic|pdf|doc|docx|xls|xlsx limit:10485760]
+
+<hr>
+<h3>現地写真</h3>
+<p class="dnd-note">現地の写真を格納ください（JPG・PNG・HEIC）</p>
+[mfile site-photos filetypes:jpg|jpeg|png|heic limit:10485760]
+
+</div>
+
+
+<div class="cf7-confirm-screen">
+<h3>入力内容の確認</h3>
+<div class="cf7c-list"></div>
+<p class="cf7c-files-note">添付ファイルは送信時に一緒に送られます。</p>
+</div>
+
+
+<div class="cf7c-buttons cf7-input-screen">
+<button type="button" class="cf7-confirm-btn wpcf7-form-control wpcf7-submit">確認する</button>
+</div>
+
+<div class="cf7c-buttons cf7-confirm-screen">
+<button type="button" class="cf7-back-btn wpcf7-form-control wpcf7-submit cf7c-back">修正する</button>
+[submit "送信する"]
+</div>

@@ -1,0 +1,82 @@
+<div class="cf7-input-screen">
+
+<h3>物件について</h3>
+<p>住所<br>[text property-address]</p>
+
+<p>種別<br>
+[checkbox property-type use_label_element exclusive "土地" "戸建て" "アパート" "区分" "事務所・ビル" "倉庫・工場" "その他"]</p>
+
+<p>現況<br>
+[checkbox property-status use_label_element exclusive "更地" "空き家" "居住中（所有者）" "賃貸中（入居者あり）" "空室" "その他"]</p>
+
+<p>敷地面積<br>[text land-area class:price-input] ㎡</p>
+
+<p>建物面積<br>[text building-area class:price-input] ㎡</p>
+
+<p>表面利回り<br>[text gross-yield class:price-input] ％</p>
+
+<p>満室利回り<br>[text full-yield class:price-input] ％</p>
+
+<p>希望売却価格（下限目安）<br>
+[text sell-price-min class:price-input] 万円　※水面下価格として厳重に取扱います</p>
+
+<p>鍵の保管・内見対応（複数選択可）<br>
+[checkbox key-viewing use_label_element "鍵預かり可" "立会い必要" "入居者への連絡要" "内見不可"]</p>
+
+<hr>
+<p>①　本物件の商流<br>
+[checkbox distribution use_label_element exclusive "売主様→貴社→つなぐ" "売主様→他社→貴社→つなぐ" "売主様→他社→他社→貴社→つなぐ"]</p>
+
+<p>②　売主属性<br>
+[checkbox seller-type use_label_element exclusive "一般個人" "投資家" "法人" "不動産会社"]</p>
+
+<p>③　売主の背景（複数選択可）<br>
+[checkbox seller-bg use_label_element "相続関連" "資金整理" "売却戦略の見直し" "現金化" "在庫ポジション調整"]<br>
+その他：[text seller-bg-other]</p>
+
+<p>名義・共有状況<br>
+[checkbox ownership use_label_element exclusive "単独名義" "共有名義（複数名義）" "名義変更予定あり（未了）"]</p>
+
+<p>④　売主様が重視している点（最大3つ）<br>
+[checkbox priority use_label_element "価格" "スピード" "情報の秘匿性" "近隣配慮" "安全な取引" "相手方の信頼性" "家族との合意形成"]</p>
+
+<p>⑤　売却停止の可能性<br>
+[checkbox stop-possibility use_label_element exclusive "なし" "あり"]<br>
+理由：[text stop-reason]</p>
+
+<p>⑥　意思決定状況<br>
+[checkbox decision use_label_element exclusive "本人単独で意思決定が可能" "家族と事前相談予定" "家族と協議中" "相続人複数名（合意形成前）" "相続人複数名（概ね合意済み）" "遺産分割協議書作成「前」" "遺産分割協議書作成「済」"]<br>
+共有名義・相続人複数の場合：全員の合意形成にかかる想定期間：[text agreement-period]</p>
+
+<p>（売主様が法人の場合）<br>
+[checkbox corp-approval use_label_element exclusive "代表者決裁のみで可能" "社内稟議が必要" "役員決議が必要" "グループ会社の承認が必要"]<br>
+決裁権者の役職・決裁までの想定日数：[text corp-approval-detail]</p>
+
+<hr>
+<h3>資料の添付</h3>
+<p class="dnd-note">地図・謄本・公図・測量図・概要書等お持ちの資料を格納ください</p>
+[mfile upload-file-751 filetypes:jpg|jpeg|png|heic|pdf|doc|docx|xls|xlsx limit:10485760]
+
+<hr>
+<h3>現地写真</h3>
+<p class="dnd-note">現地の写真を格納ください（JPG・PNG・HEIC）</p>
+[mfile site-photos filetypes:jpg|jpeg|png|heic limit:10485760]
+
+</div>
+
+
+<div class="cf7-confirm-screen">
+<h3>入力内容の確認</h3>
+<div class="cf7c-list"></div>
+<p class="cf7c-files-note">添付ファイルは送信時に一緒に送られます。</p>
+</div>
+
+
+<div class="cf7c-buttons cf7-input-screen">
+<button type="button" class="cf7-confirm-btn wpcf7-form-control wpcf7-submit">確認する</button>
+</div>
+
+<div class="cf7c-buttons cf7-confirm-screen">
+<button type="button" class="cf7-back-btn wpcf7-form-control wpcf7-submit cf7c-back">修正する</button>
+[submit "送信する"]
+</div>

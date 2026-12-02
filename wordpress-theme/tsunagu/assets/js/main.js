@@ -205,8 +205,21 @@
       if (!els.length) return '';
       var node = afterField(els[els.length - 1]), t = '';
       while (node && node.nodeType === 3) { t += node.textContent; node = node.nextSibling; }
-      var m = t.trim().match(/^(万円|円|万|㎡|m²|平米|坪|%|％|年|カ月|ヶ月|日|件|人)/);
+      var m = t.trim().match(/^(万円|円|万|㎡|m²|m|ｍ|平米|坪|%|％|年|カ月|ヶ月|日|件|人)/);
       return m ? m[1] : '';
+    }
+    // 添付欄（Drag & Drop の [mfile]）：アップロード済みのファイル名を返す
+    // プラグインはアップロードが終わったファイルごとに hidden input（name="欄の名前[]"、value="フォルダ/ファイル名"）を足す
+    function filesOf(node) {
+      var input = node.querySelector('input[type=file]');
+      var key = input ? (input.getAttribute('data-name') || input.name || '').replace(/\[\]$/, '') : '';
+      var names = [];
+      node.querySelectorAll('input[type=hidden]').forEach(function (h) {
+        if (!h.value) return;
+        if (key && h.name.replace(/\[\]$/, '') !== key) return;
+        names.push(h.value.split('/').pop());
+      });
+      return names;
     }
     // 価格欄の単位を「万円」に統一（CF7本文が「円」のままでも表示を合わせる。既に万円なら何もしない）
     function normalizePriceUnits(form) {
@@ -228,6 +241,11 @@
           var tag = node.nodeName;
           if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
             out.push('<h4 class="cf7c-section">' + esc(node.textContent.trim()) + '</h4>');
+          } else if (node.querySelector && node.querySelector('input[type=file]')) {
+            // 添付欄：「添付ファイル｜2件（a.pdf、b.jpg）」、無ければ「未添付」
+            var files = filesOf(node);
+            if (!files.length) empty++;
+            out.push('<div class="cf7c-row"><span class="cf7c-label">' + esc(labelOf(node) || '添付ファイル') + '</span><span class="cf7c-value' + (files.length ? '' : ' is-empty') + '">' + (files.length ? esc(files.length + '件（' + files.join('、') + '）') : '未添付') + '</span></div>');
           } else if (tag === 'P') {
             if (!node.querySelector('input:not([type=submit]):not([type=button]):not([type=hidden]), textarea, select')) return;
             var label = labelOf(node);
