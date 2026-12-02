@@ -148,6 +148,46 @@
     });
   });
 
+  /* ---------- 6a) CF7 選んだ内容で表示する欄を切り替え ----------
+     [checkbox* inquiry-type use_label_element exclusive class:cf7-switch "お問い合わせ" "お申し込み"]
+     <div class="cf7-if cf7-if-お申し込み"> … </div>   ← 「お申し込み」を選んだときだけ表示
+     ・クラス名「cf7-if-」の後ろは選択肢の文字と完全に同じにする（選択肢にスペースは入れない）
+     ・隠れている欄は入力不可（disabled）にして送らない。名前を _cf7_hidden_fields で送り、
+       サーバー側（functions.php）でその欄の必須チェックを外す */
+  (function () {
+    document.querySelectorAll('form.wpcf7-form').forEach(function (form) {
+      var secs = form.querySelectorAll('.cf7-if');
+      if (!secs.length) return;
+      var store = document.createElement('input');
+      store.type = 'hidden';
+      store.name = '_cf7_hidden_fields';
+      form.appendChild(store);
+      function keysOf(sec) {
+        var k = [];
+        Array.prototype.forEach.call(sec.classList, function (c) { if (c.indexOf('cf7-if-') === 0) k.push(c.slice(7)); });
+        return k;
+      }
+      function update() {
+        var sel = [], hidden = {}, shown = {};
+        form.querySelectorAll('.cf7-switch input:checked').forEach(function (el) { sel.push(el.value); });
+        secs.forEach(function (sec) {
+          var on = keysOf(sec).some(function (k) { return sel.indexOf(k) !== -1; });
+          sec.hidden = !on;
+          sec.querySelectorAll('input, select, textarea').forEach(function (el) {
+            el.disabled = !on;
+            if (el.name) (on ? shown : hidden)[el.name.replace(/\[\]$/, '')] = true;
+          });
+        });
+        store.value = Object.keys(hidden).filter(function (n) { return !shown[n]; }).join(',');
+      }
+      form.addEventListener('change', function (e) {
+        if (e.target.closest && e.target.closest('.cf7-switch')) update();
+      });
+      form.addEventListener('reset', function () { setTimeout(update, 0); });
+      update();
+    });
+  })();
+
   /* ---------- 6) CF7 入力→確認→送信（確認画面の切替＋内容表示） ----------
      対応マークアップ（CF7フォーム内）:
        .cf7-input-screen   … 入力画面に表示する要素（複数可）
@@ -242,10 +282,13 @@
     function buildSummary(form) {
       // 見出し（h2〜h4）＋各項目を、フォームの並び順どおりに全て表示（未回答は「未回答」）
       var out = [], empty = 0;
-      form.querySelectorAll('.cf7-input-screen').forEach(function (cont) {
+      function walk(cont) {
         Array.prototype.forEach.call(cont.children, function (node) {
+          if (node.hidden) return; // 選択で隠れている欄（.cf7-if）は確認画面に出さない
           var tag = node.nodeName;
-          if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
+          if (tag === 'DIV' && node.classList.contains('cf7-if')) {
+            walk(node);
+          } else if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
             out.push('<h4 class="cf7c-section">' + esc(node.textContent.trim()) + '</h4>');
           } else if (node.querySelector && node.querySelector('input[type=file]')) {
             // 添付欄：「添付ファイル｜2件（a.pdf、b.jpg）」、無ければ「未添付」
@@ -261,7 +304,8 @@
             out.push('<div class="cf7c-row"><span class="cf7c-label">' + esc(label) + '</span><span class="cf7c-value' + (val ? '' : ' is-empty') + '">' + (val ? esc(val) + (unit ? ' ' + esc(unit) : '') : '未回答') + '</span></div>');
           }
         });
-      });
+      }
+      form.querySelectorAll('.cf7-input-screen').forEach(walk);
       return { html: out.length ? out.join('') : '<p>入力内容がありません。</p>', empty: empty };
     }
     // 確認画面の先頭に「未回答が◯件あります」の注意喚起を表示
@@ -325,8 +369,13 @@
       });
 
       // 必須のチェックボックス（[checkbox*]）と同意欄（[acceptance]）：1つも選ばれていなければ先頭の欄でお知らせ
-      var groups = [];
-      form.querySelectorAll('.wpcf7-checkbox.wpcf7-validates-as-required, .wpcf7-radio.wpcf7-validates-as-required, .wpcf7-acceptance:not(.optional)').forEach(function (g) {
+      // class:cf7-must を付けた同意欄も必須扱い（選択で隠れる同意欄は optional にしておき、表示中だけ必須にするため）
+      var groups = [], conts = [];
+      form.querySelectorAll('.wpcf7-checkbox.wpcf7-validates-as-required, .wpcf7-radio.wpcf7-validates-as-required, .wpcf7-acceptance:not(.optional), .cf7-must').forEach(function (el) {
+        var g = el.closest('.wpcf7-acceptance, .wpcf7-checkbox, .wpcf7-radio') || el;
+        if (conts.indexOf(g) === -1) conts.push(g);
+      });
+      conts.forEach(function (g) {
         var boxes = g.querySelectorAll('input[type=checkbox], input[type=radio]');
         if (!boxes.length) return;
         var msg = g.classList.contains('wpcf7-acceptance') ? '同意いただける場合はチェックを入れてください。' : 'いずれかを選択してください。';
@@ -338,7 +387,8 @@
 
       confirmBtn.addEventListener('click', function () {
         groups.forEach(function (g) {
-          var ok = Array.prototype.some.call(g.boxes, function (b) { return b.checked; });
+          // 隠れている（disabled の）欄はチェックしない
+          var ok = g.boxes[0].disabled || Array.prototype.some.call(g.boxes, function (b) { return b.checked; });
           g.boxes[0].setCustomValidity(ok ? '' : g.msg);
         });
         // CF7必須（aria-required）を一時的にHTML5必須にしてブラウザ検証
@@ -411,7 +461,7 @@
       if (!out) return;
       function calc() {
         var sum = 0, hit = false, from = false;
-        form.querySelectorAll('input[type=checkbox]:checked, input[type=radio]:checked').forEach(function (el) {
+        form.querySelectorAll('input[type=checkbox]:checked:not(:disabled), input[type=radio]:checked:not(:disabled)').forEach(function (el) {
           var m = String(el.value).match(/年額\s*([\d,，]+)\s*円\s*([〜～~])?/);
           if (!m) return;
           sum += parseInt(m[1].replace(/[,，]/g, ''), 10) || 0;

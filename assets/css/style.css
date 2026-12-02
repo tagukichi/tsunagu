@@ -1187,6 +1187,11 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 .formpage__form .cf7-stack .wpcf7-list-item label:hover { border-color: #b7cdf0; }
 .formpage__form .cf7-stack .wpcf7-list-item label:has(input:checked) { border-color: var(--brand); background: #eef5ff; font-weight: 700; }
 .formpage__form .cf7-stack input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--brand); }
+/* 選んだ内容で表示を切り替える欄（JSが hidden を付け外し） */
+.formpage__form .cf7-if[hidden] { display: none !important; }
+/* 切り替えの選択肢（class:cf7-switch class:cf7-stack）は横並び */
+.formpage__form .cf7-stack.cf7-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.formpage__form .cf7-stack.cf7-switch .wpcf7-list-item { margin: 0; }
 /* 狭い画面で「月額30,000／円」のように金額の途中で折り返さないよう、空白・かっこの後で折り返す（入りきらない時だけ途中で折る） */
 .formpage__form .cf7-stack .wpcf7-list-item-label { word-break: keep-all; overflow-wrap: anywhere; }
 /* 合計金額：<p class="cf7-total">年額合計<br>[text total-amount readonly class:cf7-total-input]</p>（JSが自動計算） */

@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'TSUNAGU_VER', '1.4.9' );
+define( 'TSUNAGU_VER', '1.5.0' );
 
 require_once get_theme_file_path( 'inc/helpers.php' );
 require_once get_theme_file_path( 'inc/defaults.php' );
@@ -101,6 +101,57 @@ add_filter( 'wpcf7_form_elements', function ( $html ) {
 	if ( $url === '' ) return $html;
 	return str_replace( array( 'href="#terms"', "href='#terms'" ), 'href="' . esc_url( $url ) . '"', $html );
 } );
+
+/* CF7：選んだ内容で隠れた欄（<div class="cf7-if">）の必須チェックを外す
+   ・隠れた欄の名前は JS が _cf7_hidden_fields（カンマ区切り）で送ってくる
+   ・class:cf7-must を付けた欄（隠れることのある同意欄など）は、表示中なら必須として確認する */
+add_filter( 'wpcf7_validate', function ( $result, $tags ) {
+	if ( ! class_exists( 'WPCF7_Validation' ) ) return $result;
+	$hidden = array();
+	if ( isset( $_POST['_cf7_hidden_fields'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$hidden = array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['_cf7_hidden_fields'] ) ) ) ) ); // phpcs:ignore
+	}
+	$by_name = array();
+	$must    = array();
+	foreach ( (array) $tags as $tag ) {
+		if ( empty( $tag->name ) ) continue;
+		if ( ! isset( $by_name[ $tag->name ] ) ) $by_name[ $tag->name ] = $tag;
+		if ( in_array( $tag->name, $hidden, true ) ) continue;
+		if ( preg_match( '/(^|\s)cf7-must(\s|$)/', (string) $tag->get_class_option() ) && empty( $_POST[ $tag->name ] ) ) { // phpcs:ignore
+			$must[] = $tag;
+		}
+	}
+	if ( ! $hidden && ! $must ) return $result;
+
+	$new = new WPCF7_Validation();
+	foreach ( $result->get_invalid_fields() as $name => $field ) {
+		if ( in_array( $name, $hidden, true ) ) continue;
+		$new->invalidate( isset( $by_name[ $name ] ) ? $by_name[ $name ] : $name, isset( $field['reason'] ) ? $field['reason'] : '' );
+	}
+	foreach ( $must as $tag ) {
+		if ( $new->is_valid( $tag->name ) ) $new->invalidate( $tag, 'チェックを入れてください。' );
+	}
+	return $new;
+}, 20, 2 );
+
+/* CF7メール：[if 項目名=値] … [/if] で囲んだ行は、その値を選んだときだけ残す（題名・本文） */
+add_filter( 'wpcf7_mail_components', function ( $components ) {
+	if ( ! class_exists( 'WPCF7_Submission' ) ) return $components;
+	$sub = WPCF7_Submission::get_instance();
+	if ( ! $sub ) return $components;
+	foreach ( array( 'subject', 'body' ) as $key ) {
+		if ( empty( $components[ $key ] ) || strpos( $components[ $key ], '[if ' ) === false ) continue;
+		$components[ $key ] = preg_replace_callback(
+			'/^[ \t]*\[if[ \t]+([A-Za-z0-9_-]+)[ \t]*=[ \t]*([^\]\r\n]+?)[ \t]*\][ \t]*\R(.*?)^[ \t]*\[\/if\][ \t]*(?:\R|\z)/msu',
+			function ( $m ) use ( $sub ) {
+				$vals = array_map( 'trim', (array) $sub->get_posted_data( $m[1] ) );
+				return in_array( trim( $m[2] ), $vals, true ) ? $m[3] : '';
+			},
+			$components[ $key ]
+		);
+	}
+	return $components;
+}, 10, 1 );
 
 /* ACF 未導入時に管理画面で案内 */
 add_action( 'admin_notices', function () {

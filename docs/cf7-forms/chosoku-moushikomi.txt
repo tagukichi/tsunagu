@@ -1,21 +1,32 @@
 <div class="cf7-input-screen">
 
-<h3>お申込者情報</h3>
+<p>お問い合わせ内容<span class="cf7-req">必須</span><br>
+[checkbox* inquiry-type use_label_element exclusive class:cf7-switch class:cf7-stack "お問い合わせ" "お申し込み"]</p>
+
+<hr>
+<h3>お客様情報</h3>
 <p>会社名<span class="cf7-req">必須</span><br>[text* company default:user_display_name]</p>
 
+<p>ご担当者様お名前<span class="cf7-req">必須</span><br>[text* contact-name]</p>
+
+<p>ご担当者様メールアドレス<span class="cf7-req">必須</span><br>[email* contact-email default:user_email]</p>
+
+<p>電話番号<span class="cf7-req">必須</span><br>[tel* tel placeholder "例：03-1234-5678"]</p>
+
+<div class="cf7-if cf7-if-お問い合わせ">
+<hr>
+<h3>お問い合わせ</h3>
+<p>お問い合わせ詳細<span class="cf7-req">必須</span><br>[textarea* inquiry-message placeholder "ご質問・ご相談の内容をご記入ください"]</p>
+</div>
+
+<div class="cf7-if cf7-if-お申し込み">
+<hr>
+<h3>ご契約者情報</h3>
 <p>住所<span class="cf7-req">必須</span><br>[text* address]</p>
 
 <p>代表者名<span class="cf7-req">必須</span><br>[text* representative]</p>
 
-<p>電話番号<span class="cf7-req">必須</span><br>[tel* tel placeholder "例：03-1234-5678"]</p>
-
 <p>請求書送付先メールアドレス<span class="cf7-req">必須</span><br>[email* invoice-email]</p>
-
-<hr>
-<h3>ご担当者様</h3>
-<p>ご担当者様お名前<span class="cf7-req">必須</span><br>[text* contact-name]</p>
-
-<p>ご担当者様メールアドレス<span class="cf7-req">必須</span><br>[email* contact-email default:user_email]</p>
 
 <hr>
 <h3>ご契約内容</h3>
@@ -32,7 +43,8 @@
 <p class="cf7-total">年額合計（税別）<br>[text total-amount readonly class:cf7-total-input placeholder "プランを選ぶと自動で計算されます"]<br><small>※プランとオプションの年額の合計です。別途、導入費用 50,000円（初回のみ）がかかります。</small></p>
 
 <hr>
-<p>利用規約<span class="cf7-req">必須</span><br>[acceptance terms-agree]「<a href="#terms" target="_blank" rel="noopener">調速利用規約</a>」の内容に同意します[/acceptance]</p>
+<p>利用規約<span class="cf7-req">必須</span><br>[acceptance terms-agree optional class:cf7-must]「<a href="#terms" target="_blank" rel="noopener">調速利用規約</a>」の内容に同意します[/acceptance]</p>
+</div>
 
 </div>
 
