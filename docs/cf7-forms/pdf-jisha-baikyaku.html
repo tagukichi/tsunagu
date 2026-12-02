@@ -1,0 +1,38 @@
+<style>
+  body { font-family: sans-serif; font-size: 12px; color: #222; }
+  h1 { font-size: 16px; border-bottom: 2px solid #333; padding-bottom: 4px; }
+  h2 { font-size: 13px; background: #f0f0f0; padding: 4px 6px; margin: 14px 0 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { width: 34%; text-align: left; vertical-align: top; background:#fafafa;
+       border: 1px solid #ccc; padding: 5px 7px; font-weight: normal; }
+  td { border: 1px solid #ccc; padding: 5px 7px; }
+</style>
+
+<h1>自社物件の売却依頼シート</h1>
+
+<h2>物件について</h2>
+<table>
+  <tr><th>住所</th><td>[property-address]</td></tr>
+  <tr><th>種別</th><td>[property-type]</td></tr>
+  <tr><th>現況</th><td>[property-status]</td></tr>
+  <tr><th>敷地面積</th><td>[land-area] ㎡</td></tr>
+  <tr><th>建物面積</th><td>[building-area] ㎡</td></tr>
+  <tr><th>表面利回り</th><td>[gross-yield] ％</td></tr>
+  <tr><th>満室利回り</th><td>[full-yield] ％</td></tr>
+  <tr><th>希望売却価格 (下限目安)</th><td>[sell-price-min] 万円</td></tr>
+  <tr><th>鍵の保管・内見対応</th><td>[key-viewing]</td></tr>
+</table>
+
+<h2>物件の背景・契約状況</h2>
+<table>
+  <tr><th>1. 保有期間</th><td>[holding-period]</td></tr>
+  <tr><th>2. 契約状況</th><td>[contract-status]</td></tr>
+  <tr><th>3. 仲介会社への協力条件</th><td>[broker-fee] / その他: [broker-fee-other]</td></tr>
+</table>
+
+<h2>掲載状況・ご要望</h2>
+<table>
+  <tr><th>4. WEB掲載状況</th><td>[web-status] / 掲載価格: [web-price] 万円</td></tr>
+  <tr><th>5. 仲介業者によるWEB掲載可否</th><td>[web-permit]</td></tr>
+  <tr><th>6. その他ご要望</th><td>[remarks]</td></tr>
+</table>
