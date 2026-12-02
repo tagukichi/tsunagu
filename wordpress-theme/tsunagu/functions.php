@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'TSUNAGU_VER', '1.4.8' );
+define( 'TSUNAGU_VER', '1.4.9' );
 
 require_once get_theme_file_path( 'inc/helpers.php' );
 require_once get_theme_file_path( 'inc/defaults.php' );
@@ -90,6 +90,17 @@ add_action( 'wp_login_failed', function ( $username ) {
 		exit;
 	}
 }, 10, 1 );
+
+/* CF7：フォーム内の利用規約リンク <a href="#terms"> を、フォームページのACF「利用規約（PDF / URL）」に差し替える */
+add_filter( 'wpcf7_form_elements', function ( $html ) {
+	if ( strpos( $html, '#terms' ) === false || ! function_exists( 'get_field' ) ) return $html;
+	$page_id = get_queried_object_id();
+	if ( ! $page_id ) return $html;
+	$url = tsunagu_extract_file_url( get_field( 'form_terms_file', $page_id ) );
+	if ( $url === '' ) $url = (string) get_field( 'form_terms_url', $page_id );
+	if ( $url === '' ) return $html;
+	return str_replace( array( 'href="#terms"', "href='#terms'" ), 'href="' . esc_url( $url ) . '"', $html );
+} );
 
 /* ACF 未導入時に管理画面で案内 */
 add_action( 'admin_notices', function () {

@@ -1157,6 +1157,65 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 .formpage__form .cf7-emphasis input,
 .formpage__form .cf7-emphasis textarea,
 .formpage__form .cf7-emphasis select { border-color: #f1c76a; }
+/* 項目名の横の「必須」マーク：<span class="cf7-req">必須</span>（確認画面の項目名には出さない） */
+.formpage__form .cf7-req {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #fff;
+  background: #e04b4b;
+  border-radius: 4px;
+  vertical-align: 1px;
+}
+/* 選択肢を縦に並べる：[checkbox ... class:cf7-stack]（プラン・オプションなど、選択肢の文字が長いとき） */
+.formpage__form .cf7-stack { display: block; margin-top: 6px; }
+.formpage__form .cf7-stack .wpcf7-list-item { display: block; margin: 0 0 8px; }
+.formpage__form .cf7-stack .wpcf7-list-item label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.formpage__form .cf7-stack .wpcf7-list-item label:hover { border-color: #b7cdf0; }
+.formpage__form .cf7-stack .wpcf7-list-item label:has(input:checked) { border-color: var(--brand); background: #eef5ff; font-weight: 700; }
+.formpage__form .cf7-stack input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--brand); }
+/* 狭い画面で「月額30,000／円」のように金額の途中で折り返さないよう、空白・かっこの後で折り返す（入りきらない時だけ途中で折る） */
+.formpage__form .cf7-stack .wpcf7-list-item-label { word-break: keep-all; overflow-wrap: anywhere; }
+/* 合計金額：<p class="cf7-total">年額合計<br>[text total-amount readonly class:cf7-total-input]</p>（JSが自動計算） */
+.formpage__form .cf7-total {
+  padding: 14px 18px 12px;
+  background: #eef5ff;
+  border: 1.5px solid #bcd4f6;
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.formpage__form .cf7-total input.cf7-total-input {
+  margin-top: 2px;
+  padding: 0;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--brand-dark);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.formpage__form .cf7-total input.cf7-total-input::placeholder { color: #9fb3cf; font-size: 15px; font-weight: 700; }
+.formpage__form .cf7-total small { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; }
+/* 同意欄（[acceptance]）：チェックを大きく、規約へのリンクはリンクと分かる見た目に */
+.formpage__form .wpcf7-acceptance .wpcf7-list-item { margin: 6px 0 0; }
+.formpage__form .wpcf7-acceptance input { width: 17px; height: 17px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--brand); }
+.formpage__form .wpcf7-list-item-label a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.formpage__form .wpcf7-list-item-label a:hover { color: var(--brand-dark); }
 .formpage__form input:focus,
 .formpage__form select:focus,
 .formpage__form textarea:focus {

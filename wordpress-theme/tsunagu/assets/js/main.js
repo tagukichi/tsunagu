@@ -174,6 +174,7 @@
         else if (node.nodeName === 'BR') { break; }
         else if (node.nodeType === 1) {
           if (node.querySelector && node.querySelector('input,textarea,select')) break;
+          if (node.classList && node.classList.contains('cf7-req')) continue; // 「必須」マークは項目名に含めない
           t += node.textContent;
         }
       }
@@ -187,7 +188,12 @@
     function valueOf(p) {
       var vals = [];
       p.querySelectorAll(TEXTISH).forEach(function (el) {
-        if (el.value && el.value.trim() !== '') vals.push(el.value.trim());
+        if (!el.value || el.value.trim() === '') return;
+        var v = el.value.trim();
+        // 日付（2027-01-15）は「2027年1月15日」と表示
+        var d = el.type === 'date' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (d) v = d[1] + '年' + parseInt(d[2], 10) + '月' + parseInt(d[3], 10) + '日';
+        vals.push(v);
       });
       p.querySelectorAll('input[type=radio]:checked,input[type=checkbox]:checked').forEach(function (el) {
         vals.push(optLabel(el));
@@ -318,7 +324,23 @@
         el.addEventListener('input', function () { el.setCustomValidity(''); el.classList.remove('is-invalid'); });
       });
 
+      // 必須のチェックボックス（[checkbox*]）と同意欄（[acceptance]）：1つも選ばれていなければ先頭の欄でお知らせ
+      var groups = [];
+      form.querySelectorAll('.wpcf7-checkbox.wpcf7-validates-as-required, .wpcf7-radio.wpcf7-validates-as-required, .wpcf7-acceptance:not(.optional)').forEach(function (g) {
+        var boxes = g.querySelectorAll('input[type=checkbox], input[type=radio]');
+        if (!boxes.length) return;
+        var msg = g.classList.contains('wpcf7-acceptance') ? '同意いただける場合はチェックを入れてください。' : 'いずれかを選択してください。';
+        groups.push({ boxes: boxes, msg: msg });
+        boxes.forEach(function (b) {
+          b.addEventListener('change', function () { boxes[0].setCustomValidity(''); });
+        });
+      });
+
       confirmBtn.addEventListener('click', function () {
+        groups.forEach(function (g) {
+          var ok = Array.prototype.some.call(g.boxes, function (b) { return b.checked; });
+          g.boxes[0].setCustomValidity(ok ? '' : g.msg);
+        });
         // CF7必須（aria-required）を一時的にHTML5必須にしてブラウザ検証
         requireds.forEach(function (el) { el.required = true; });
         if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
@@ -375,6 +397,31 @@
           setStep(f, 1);
         });
       });
+    });
+  })();
+
+  /* ---------- 6b) CF7 合計金額の自動計算 ----------
+     <p class="cf7-total">年額合計（税別）<br>[text total-amount readonly class:cf7-total-input]</p>
+     チェックした選択肢の文字に含まれる「年額◯◯円」を足して表示する。
+     「年額360,000円〜」のように「〜」付きが選ばれていれば、合計にも「〜」を付ける。
+     入力欄なので、合計は確認画面・メールにもそのまま載る（[total-amount]）。 */
+  (function () {
+    document.querySelectorAll('form.wpcf7-form').forEach(function (form) {
+      var out = form.querySelector('.cf7-total input');
+      if (!out) return;
+      function calc() {
+        var sum = 0, hit = false, from = false;
+        form.querySelectorAll('input[type=checkbox]:checked, input[type=radio]:checked').forEach(function (el) {
+          var m = String(el.value).match(/年額\s*([\d,，]+)\s*円\s*([〜～~])?/);
+          if (!m) return;
+          sum += parseInt(m[1].replace(/[,，]/g, ''), 10) || 0;
+          hit = true;
+          if (m[2]) from = true;
+        });
+        out.value = hit ? String(sum).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円' + (from ? '〜' : '') : '';
+      }
+      form.addEventListener('change', calc);
+      calc();
     });
   })();
 

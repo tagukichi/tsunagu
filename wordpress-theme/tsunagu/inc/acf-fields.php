@@ -160,6 +160,23 @@ add_action( 'acf/init', function () {
 				'placeholder'  => '[contact-form-7 id="123" title="フォーム"]',
 			),
 			array(
+				'key'          => 'field_tsg_form_terms_file',
+				'name'         => 'form_terms_file',
+				'label'        => '利用規約（PDF）',
+				'type'         => 'file',
+				'return_format' => 'array',
+				'instructions' => 'フォーム内の「利用規約」リンク（CF7で <a href="#terms"> と書いた部分）のリンク先。PDFをアップロードしてください。',
+				'wrapper'      => array( 'width' => '50' ),
+			),
+			array(
+				'key'          => 'field_tsg_form_terms_url',
+				'name'         => 'form_terms_url',
+				'label'        => '利用規約（URL）',
+				'type'         => 'url',
+				'instructions' => '規約がWebページの場合はこちらにURL。PDFがあればPDFが優先されます。',
+				'wrapper'      => array( 'width' => '50' ),
+			),
+			array(
 				'key'          => 'field_tsg_form_thanks_title',
 				'name'         => 'form_thanks_title',
 				'label'        => 'サンクス（送信完了）見出し',
