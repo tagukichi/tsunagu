@@ -59,7 +59,7 @@ add_action( 'acf/init', function () {
 			'key'     => "field_tsg_card_{$n}_formmsg",
 			'label'   => '左ボタンのメニュー（最大4件）',
 			'type'    => 'message',
-			'message' => '1件だけ設定するとクリックで直接その先へ、2件以上でクリック時にメニュー（プルダウン）が開きます。<br>遷移先は「ページ」「外部URL」「PDF」のどれか1つを設定してください（複数ある場合は PDF → 外部URL → ページ の順で優先）。外部URLとPDFは新しいタブで開きます。',
+			'message' => '1件だけ設定するとクリックで直接その先へ、2件以上でクリック時にメニュー（プルダウン）が開きます。<br>遷移先は「ページ」「外部URL」「PDF・動画」のどれか1つを設定してください（複数ある場合は PDF・動画 → 外部URL → ページ の順で優先）。外部URLとPDF・動画は新しいタブで開きます。<br>動画はメディアライブラリの MP4 がおすすめです（iPhoneで撮った MOV は、パソコンのブラウザによっては再生できません）。',
 		);
 		for ( $i = 1; $i <= 4; $i++ ) {
 			$opt = ( $i === 1 ) ? '' : '（任意）';
@@ -73,7 +73,7 @@ add_action( 'acf/init', function () {
 				'wrapper'       => array( 'width' => '25' ),
 			) );
 			$fields[] = $F( "card_{$n}_form{$i}_url", "メニュー{$i} 外部URL", 'url', array( 'instructions' => ( $i === 1 ? '他サイト（ログイン画面など）' : '' ), 'wrapper' => array( 'width' => '25' ) ) );
-			$fields[] = $F( "card_{$n}_form{$i}_file", "メニュー{$i} PDF", 'file', array( 'return_format' => 'array', 'mime_types' => 'pdf', 'instructions' => ( $i === 1 ? '資料・料金表など' : '' ), 'wrapper' => array( 'width' => '25' ) ) );
+			$fields[] = $F( "card_{$n}_form{$i}_file", "メニュー{$i} PDF・動画", 'file', array( 'return_format' => 'array', 'mime_types' => 'pdf, mp4, m4v, webm, mov', 'instructions' => ( $i === 1 ? '資料・料金表のPDF、説明動画（MP4）など' : '' ), 'wrapper' => array( 'width' => '25' ) ) );
 		}
 		$fields[] = $F( "card_{$n}_btn2_label", '右ボタン（小）ラベル', 'text' );
 		$fields[] = array(
