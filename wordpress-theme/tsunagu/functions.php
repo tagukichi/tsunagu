@@ -4,12 +4,13 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'TSUNAGU_VER', '1.5.3' );
+define( 'TSUNAGU_VER', '1.6.0' );
 
 require_once get_theme_file_path( 'inc/helpers.php' );
 require_once get_theme_file_path( 'inc/defaults.php' );
 require_once get_theme_file_path( 'inc/acf-fields.php' );
 require_once get_theme_file_path( 'inc/ads.php' );
+require_once get_theme_file_path( 'inc/integrations/integrations.php' );
 
 /* テーマ基本設定 */
 add_action( 'after_setup_theme', function () {
