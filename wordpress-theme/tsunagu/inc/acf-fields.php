@@ -38,13 +38,15 @@ add_action( 'acf/init', function () {
 		'key'     => 'field_tsg_header_ext_msg',
 		'label'   => '「指定書式」ボタン（クリックで書式を選んでダウンロード）',
 		'type'    => 'message',
-		'message' => 'ボタンを押すと、下の2つの書式（Excel等）を選んでダウンロードできます。',
+		'message' => 'ボタンを押すと、下の3つの書式（Excel・PDF等）を選んでダウンロードできます。ラベルを空にした書式はメニューに出ません。',
 	);
 	$fields[] = $F( 'header_forms_label', '「指定書式」ボタン ラベル', 'text', array( 'placeholder' => '指定書式' ) );
 	$fields[] = $F( 'header_ext1_label', '書式1 ラベル', 'text', array( 'placeholder' => '買付証明書', 'wrapper' => array( 'width' => '40' ) ) );
 	$fields[] = $F( 'header_ext1_file', '書式1 ファイル（Excel等）', 'file', array( 'return_format' => 'array', 'wrapper' => array( 'width' => '60' ) ) );
 	$fields[] = $F( 'header_ext2_label', '書式2 ラベル', 'text', array( 'placeholder' => '売却合意書', 'wrapper' => array( 'width' => '40' ) ) );
 	$fields[] = $F( 'header_ext2_file', '書式2 ファイル（Excel等）', 'file', array( 'return_format' => 'array', 'wrapper' => array( 'width' => '60' ) ) );
+	$fields[] = $F( 'header_ext3_label', '書式3 ラベル', 'text', array( 'placeholder' => '会社紹介', 'wrapper' => array( 'width' => '40' ) ) );
+	$fields[] = $F( 'header_ext3_file', '書式3 ファイル（PDF等）', 'file', array( 'return_format' => 'array', 'wrapper' => array( 'width' => '60' ) ) );
 	$fields[] = $F( 'hero_contact_label', '問い合わせ先 ラベル（フッターに表示）', 'text', array( 'placeholder' => 'お問い合わせ：', 'wrapper' => array( 'width' => '40' ) ) );
 	$fields[] = $F( 'hero_contact_email', '問い合わせ先 メールアドレス（フッターに表示）', 'email', array( 'placeholder' => 'info@example.com', 'wrapper' => array( 'width' => '60' ) ) );
 	$fields[] = $F( 'footer_copyright', 'フッター コピーライト', 'text' );

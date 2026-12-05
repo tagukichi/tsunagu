@@ -15,6 +15,7 @@ function tsunagu_defaults() {
 		'header_forms_label'   => '指定書式',
 		'header_ext1_label'    => '買付証明書',
 		'header_ext2_label'    => '売却合意書',
+		'header_ext3_label'    => '会社紹介',
 		'footer_copyright'     => '© TSUNAGU. All rights reserved.',
 
 		// 問い合わせ先（フッターに表示）※フィールド名はヒーローにあった頃のまま

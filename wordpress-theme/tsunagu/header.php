@@ -9,7 +9,7 @@ $co_u    = tsunagu_field( 'header_company_url', '' );
 $forms_l = tsunagu_field( 'header_forms_label', $d['header_forms_label'] );
 // 「指定書式」のメニュー（ファイル未設定でも、設定場所が分かるよう表示する）
 $sheets = array();
-foreach ( array( 1, 2 ) as $i ) {
+foreach ( array( 1, 2, 3 ) as $i ) {
 	$label = tsunagu_field( "header_ext{$i}_label", $d[ "header_ext{$i}_label" ] );
 	if ( $label ) {
 		$sheets[] = array( 'label' => $label, 'url' => tsunagu_file_url( "header_ext{$i}_file", '' ) ?: '#' );
