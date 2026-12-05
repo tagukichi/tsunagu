@@ -38,7 +38,7 @@ add_action( 'acf/init', function () {
 		'key'     => 'field_tsg_header_ext_msg',
 		'label'   => '「指定書式」ボタン（クリックで書式を選んでダウンロード）',
 		'type'    => 'message',
-		'message' => 'ボタンを押すと、下の3つの書式（Excel・PDF等）を選んでダウンロードできます。ラベルを空にした書式はメニューに出ません。',
+		'message' => 'ボタンを押すと、下の3つの書式（Excel・PDF等）を選んでダウンロードできます。ラベルを空にすると初期値（買付証明書・売却合意書・会社紹介）が表示されます。ファイルを設定していない書式は、押しても何もダウンロードされないので、3つともファイルを設定してください。',
 	);
 	$fields[] = $F( 'header_forms_label', '「指定書式」ボタン ラベル', 'text', array( 'placeholder' => '指定書式' ) );
 	$fields[] = $F( 'header_ext1_label', '書式1 ラベル', 'text', array( 'placeholder' => '買付証明書', 'wrapper' => array( 'width' => '40' ) ) );
