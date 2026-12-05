@@ -8,6 +8,9 @@
 (function () {
   'use strict';
 
+  // このファイルのURL（テーマ内のデータファイルの場所を求めるのに使う。読み込み中にしか取れないので最初に控える）
+  var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+
   /* ---------- 1) 出現アニメ ---------- */
   (function () {
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,6 +151,160 @@
     });
   });
 
+  /* ---------- 6c) CF7 市区町村を選ぶ欄（最大5つ） ----------
+     [text* buy-area class:cf7-area]   ← 今ある欄に class:cf7-area を足すだけ（[textarea] でも可）
+     ・元の欄は隠し、「都道府県を選ぶ → 市区町村にチェック」の画面を出す。
+       選んだ地域は元の欄に「福岡県福岡市東区、福岡県久留米市」の形で入るので、確認画面・メール・PDFはそのまま使える。
+     ・選べる数は5つ。class:cf7-max-3 のように付けると変えられる。サーバー側（functions.php）でも数を確認する。
+     ・政令市は「◯◯市（全域）」と区ごとの両方を選べる。
+     ・市区町村データ：assets/data/municipalities.json（Geolonia 住所データ／CC BY 4.0 を加工） */
+  (function () {
+    var fields = document.querySelectorAll('form.wpcf7-form input.cf7-area, form.wpcf7-form textarea.cf7-area');
+    if (!fields.length) return;
+    var url = SCRIPT_SRC.replace(/js\/main\.js(\?[^#]*)?$/, 'data/municipalities.json$1');
+    var dataPromise = null;
+    function loadData() {
+      if (!dataPromise) {
+        dataPromise = fetch(url, { credentials: 'same-origin' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+      }
+      return dataPromise;
+    }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    fields.forEach(function (input) {
+      var form = input.form;
+      var max = 5;
+      Array.prototype.forEach.call(input.classList, function (c) { var m = c.match(/^cf7-max-(\d+)$/); if (m) max = parseInt(m[1], 10); });
+      var required = input.getAttribute('aria-required') === 'true';
+      var selected = input.value ? input.value.split(/[、,]\s*/).filter(Boolean) : [];
+      var prefNames = [], prefMap = {};
+
+      // 元の欄は隠す（readonly にしてブラウザの必須チェックの対象から外し、必須はこの画面の都道府県欄で知らせる）
+      input.readOnly = true;
+      input.tabIndex = -1;
+      input.classList.add('cf7-area-source');
+
+      var box = el('div', 'cf7-area-picker');
+      var count = el('div', 'cf7-area-count');
+      var chips = el('ul', 'cf7-area-chips');
+      chips.setAttribute('aria-live', 'polite');
+      var pref = el('select', 'cf7-area-pref');
+      pref.setAttribute('aria-label', '都道府県');
+      pref.appendChild(new Option('読み込み中…', ''));
+      var list = el('div', 'cf7-area-list');
+      list.hidden = true;
+      var credit = el('span', 'cf7-area-credit', '市区町村データ：Geolonia 住所データ（CC BY 4.0）を加工して使用');
+      box.appendChild(count); box.appendChild(chips); box.appendChild(pref); box.appendChild(list); box.appendChild(credit);
+      var wrap = input.closest('.wpcf7-form-control-wrap') || input;
+      wrap.parentNode.insertBefore(box, wrap.nextSibling);
+
+      function option(value, label, cls) {
+        var lab = el('label', 'cf7-area-opt' + (cls ? ' ' + cls : ''));
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = value;
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(label));
+        return lab;
+      }
+      function renderList() {
+        list.innerHTML = '';
+        var p = pref.value;
+        list.hidden = !p;
+        if (!p) return;
+        (prefMap[p] || []).forEach(function (it) {
+          if (typeof it === 'string') {
+            list.appendChild(option(p + it, it));
+          } else { // 政令市：[市名, [区…]]
+            var g = el('div', 'cf7-area-city');
+            g.appendChild(option(p + it[0] + '（全域）', it[0] + '（全域）', 'is-whole'));
+            it[1].forEach(function (w) { g.appendChild(option(p + it[0] + w, w)); });
+            list.appendChild(g);
+          }
+        });
+        sync();
+      }
+      function commit() {
+        input.value = selected.join('、');
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      }
+      function sync() {
+        var off = input.disabled; // 切り替え欄で隠れているとき
+        var full = selected.length >= max;
+        pref.disabled = off;
+        list.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+          cb.checked = selected.indexOf(cb.value) !== -1;
+          cb.disabled = off || (!cb.checked && full);
+          cb.parentNode.classList.toggle('is-checked', cb.checked);
+        });
+        chips.innerHTML = '';
+        selected.forEach(function (v) {
+          var li = el('li', null);
+          li.appendChild(el('span', null, v));
+          var x = el('button', 'cf7-area-remove', '×');
+          x.type = 'button';
+          x.setAttribute('aria-label', v + ' を外す');
+          x.addEventListener('click', function () {
+            selected = selected.filter(function (s) { return s !== v; });
+            commit();
+          });
+          li.appendChild(x);
+          chips.appendChild(li);
+        });
+        count.textContent = selected.length
+          ? '選択中 ' + selected.length + ' / ' + max + (full ? '（上限です。変えるときは × で外してください）' : '')
+          : '最大' + max + 'つまで選べます。都道府県を選ぶと市区町村が出ます。';
+        count.classList.toggle('is-full', full);
+        pref.setCustomValidity(required && !off && !selected.length ? '市区町村を1つ以上選んでください。' : '');
+      }
+
+      list.addEventListener('change', function (e) {
+        var cb = e.target;
+        if (cb.type !== 'checkbox') return;
+        if (cb.checked) {
+          if (selected.length >= max) { cb.checked = false; return; }
+          if (selected.indexOf(cb.value) === -1) selected.push(cb.value);
+        } else {
+          selected = selected.filter(function (s) { return s !== cb.value; });
+        }
+        commit();
+      });
+      pref.addEventListener('change', renderList);
+      // 切り替え欄で表示・非表示が変わったとき（6a が入力の可否を変えた後）に状態を合わせる
+      if (form) form.addEventListener('change', function () { setTimeout(sync, 0); });
+      sync();
+
+      loadData().then(function (data) {
+        pref.innerHTML = '';
+        pref.appendChild(new Option('都道府県を選んでください', ''));
+        data.prefs.forEach(function (row) {
+          prefNames.push(row[0]);
+          prefMap[row[0]] = row[1];
+          pref.appendChild(new Option(row[0], row[0]));
+        });
+        // 選択済みがあれば、最後に選んだ地域の都道府県を開いておく
+        var last = selected[selected.length - 1] || '';
+        prefNames.forEach(function (n) { if (last.indexOf(n) === 0) pref.value = n; });
+        renderList();
+      }).catch(function () {
+        // データが読めないときは、元の入力欄をそのまま使えるように戻す
+        box.remove();
+        input.readOnly = false;
+        input.tabIndex = 0;
+        input.classList.remove('cf7-area-source');
+      });
+    });
+  })();
+
   /* ---------- 6a) CF7 選んだ内容で表示する欄を切り替え ----------
      [checkbox* inquiry-type use_label_element exclusive class:cf7-switch "お問い合わせ" "お申し込み"]
      <div class="cf7-if cf7-if-お申し込み"> … </div>   ← 「お申し込み」を選んだときだけ表示
@@ -225,9 +382,12 @@
       return lab ? lab.textContent.trim() : el.value;
     }
     var TEXTISH = 'input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],textarea,select';
+    // 市区町村ピッカーの操作用の欄（都道府県・チェック）は確認画面に出さない（選んだ結果は元の欄に入っている）
+    function inPicker(el) { return !!(el.closest && el.closest('.cf7-area-picker')); }
     function valueOf(p) {
       var vals = [];
       p.querySelectorAll(TEXTISH).forEach(function (el) {
+        if (inPicker(el)) return;
         if (!el.value || el.value.trim() === '') return;
         var v = el.value.trim();
         // 日付（2027-01-15）は「2027年1月15日」と表示
@@ -236,6 +396,7 @@
         vals.push(v);
       });
       p.querySelectorAll('input[type=radio]:checked,input[type=checkbox]:checked').forEach(function (el) {
+        if (inPicker(el)) return;
         vals.push(optLabel(el));
       });
       return vals.join(' / ');
@@ -247,7 +408,7 @@
       return (wrap || el).nextSibling;
     }
     function unitOf(p) {
-      var els = p.querySelectorAll(TEXTISH);
+      var els = Array.prototype.filter.call(p.querySelectorAll(TEXTISH), function (el) { return !inPicker(el); });
       if (!els.length) return '';
       var node = afterField(els[els.length - 1]), t = '';
       while (node && node.nodeType === 3) { t += node.textContent; node = node.nextSibling; }
@@ -286,10 +447,10 @@
         Array.prototype.forEach.call(cont.children, function (node) {
           if (node.hidden) return; // 選択で隠れている欄（.cf7-if）は確認画面に出さない
           var tag = node.nodeName;
-          if (tag === 'DIV' && node.classList.contains('cf7-if')) {
-            walk(node);
-          } else if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
+          if (tag === 'H2' || tag === 'H3' || tag === 'H4') {
             out.push('<h4 class="cf7c-section">' + esc(node.textContent.trim()) + '</h4>');
+          } else if (tag === 'DIV') {
+            walk(node); // 切り替え欄（.cf7-if）や合計の枠（.cf7-total）の中の項目も並び順どおりに出す
           } else if (node.querySelector && node.querySelector('input[type=file]')) {
             // 添付欄：「添付ファイル｜2件（a.pdf、b.jpg）」、無ければ「未添付」
             var files = filesOf(node);
@@ -451,24 +612,33 @@
   })();
 
   /* ---------- 6b) CF7 合計金額の自動計算 ----------
-     <p class="cf7-total">年額合計（税別）<br>[text total-amount readonly class:cf7-total-input]</p>
-     チェックした選択肢の文字に含まれる「年額◯◯円」を足して表示する。
-     「年額360,000円〜」のように「〜」付きが選ばれていれば、合計にも「〜」を付ける。
-     入力欄なので、合計は確認画面・メールにもそのまま載る（[total-amount]）。 */
+     <div class="cf7-total">
+       <p>年額合計（税別）<br>[text total-amount readonly class:cf7-total-input]</p>
+       <p>導入費用（初回のみ・税別）<br>[text initial-fee readonly class:cf7-total-input class:cf7-initial-fee "50,000円"]</p>
+     </div>
+     ・チェックした選択肢の文字に含まれる「年額◯◯円」を足して表示する。
+       「年額360,000円〜」のように「〜」付きが選ばれていれば、合計にも「〜」を付ける。
+     ・キャンペーン欄（[checkbox … class:cf7-campaign]）にチェックがあるときは、
+       選択肢の文字に「キャンペーン適用で0円」とあるものを0円で計算し、導入費用も「0円」にする。
+     ・入力欄なので、金額は確認画面・メールにもそのまま載る（[total-amount] [initial-fee]）。 */
   (function () {
+    function yen(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円'; }
     document.querySelectorAll('form.wpcf7-form').forEach(function (form) {
-      var out = form.querySelector('.cf7-total input');
+      var out = form.querySelector('.cf7-total input:not(.cf7-initial-fee)');
+      var fee = form.querySelector('input.cf7-initial-fee');
       if (!out) return;
       function calc() {
         var sum = 0, hit = false, from = false;
+        var camp = !!form.querySelector('.cf7-campaign input:checked:not(:disabled)');
         form.querySelectorAll('input[type=checkbox]:checked:not(:disabled), input[type=radio]:checked:not(:disabled)').forEach(function (el) {
           var m = String(el.value).match(/年額\s*([\d,，]+)\s*円\s*([〜～~])?/);
           if (!m) return;
-          sum += parseInt(m[1].replace(/[,，]/g, ''), 10) || 0;
           hit = true;
+          if (!(camp && /キャンペーン適用で0円/.test(el.value))) sum += parseInt(m[1].replace(/[,，]/g, ''), 10) || 0;
           if (m[2]) from = true;
         });
-        out.value = hit ? String(sum).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円' + (from ? '〜' : '') : '';
+        out.value = hit ? yen(sum) + (from ? '〜' : '') : '';
+        if (fee) fee.value = camp ? '0円（キャンペーン適用）' : fee.defaultValue;
       }
       form.addEventListener('change', calc);
       calc();

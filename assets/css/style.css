@@ -1194,8 +1194,9 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 .formpage__form .cf7-stack.cf7-switch .wpcf7-list-item { margin: 0; }
 /* 狭い画面で「月額30,000／円」のように金額の途中で折り返さないよう、空白・かっこの後で折り返す（入りきらない時だけ途中で折る） */
 .formpage__form .cf7-stack .wpcf7-list-item-label { word-break: keep-all; overflow-wrap: anywhere; }
-/* 合計金額：<p class="cf7-total">年額合計<br>[text total-amount readonly class:cf7-total-input]</p>（JSが自動計算） */
+/* 合計金額：<div class="cf7-total"><p>年額合計<br>[text total-amount readonly class:cf7-total-input]</p>…</div>（JSが自動計算） */
 .formpage__form .cf7-total {
+  margin: 0 0 16px;
   padding: 14px 18px 12px;
   background: #eef5ff;
   border: 1.5px solid #bcd4f6;
@@ -1203,6 +1204,10 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
   font-weight: 700;
   color: var(--navy);
 }
+.formpage__form .cf7-total p { margin: 0 0 8px; color: var(--navy); }
+.formpage__form .cf7-total p + p { padding-top: 8px; border-top: 1px dashed #bcd4f6; }
+.formpage__form .cf7-total p + p input.cf7-total-input { font-size: 20px; }
+.formpage__form .cf7-total .cf7-total__note { margin: 0; padding: 0; border: 0; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; }
 .formpage__form .cf7-total input.cf7-total-input {
   margin-top: 2px;
   padding: 0;
@@ -1216,6 +1221,85 @@ a.tsg-pickup__link:hover { border-color: var(--brand); opacity: .9; }
 }
 .formpage__form .cf7-total input.cf7-total-input::placeholder { color: #9fb3cf; font-size: 15px; font-weight: 700; }
 .formpage__form .cf7-total small { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.6; }
+/* 記入例など、項目名の下に出す補足：項目名<br><span class="cf7-hint">記入例：…</span>（確認画面の項目名には含めない） */
+.formpage__form .cf7-hint {
+  display: block;
+  margin: 2px 0 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.formpage__form .cf7-emphasis .cf7-hint { color: #7a5a14; }
+
+/* 市区町村を選ぶ欄（[text buy-area class:cf7-area]、JSが画面を作る） */
+.formpage__form .cf7-area-source { display: none !important; }
+.formpage__form .cf7-area-picker { margin-top: 6px; font-size: 14px; font-weight: 500; }
+.formpage__form .cf7-area-count { font-size: 13px; color: var(--muted); }
+.formpage__form .cf7-area-count.is-full { color: #b45309; font-weight: 700; }
+.formpage__form .cf7-area-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; padding: 0; list-style: none; }
+.formpage__form .cf7-area-chips:empty { display: none; }
+.formpage__form .cf7-area-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--brand);
+  border-radius: 999px;
+}
+.formpage__form .cf7-area-remove {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, .24);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.formpage__form .cf7-area-remove:hover { background: rgba(255, 255, 255, .4); }
+.formpage__form .cf7-area-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+  gap: 2px 12px;
+  max-height: 290px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+}
+.formpage__form .cf7-area-list[hidden] { display: none; }
+.formpage__form .cf7-area-city {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr));
+  gap: 2px 12px;
+  margin: 4px 0;
+  padding: 6px 10px;
+  background: #f4f8fe;
+  border-radius: 8px;
+}
+.formpage__form .cf7-area-city .is-whole { grid-column: 1 / -1; font-weight: 700; }
+.formpage__form .cf7-area-opt { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.formpage__form .cf7-area-opt input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+.formpage__form .cf7-area-opt.is-checked { color: var(--brand-dark); font-weight: 700; }
+.formpage__form .cf7-area-opt:has(input:disabled) { color: #a9b4c3; cursor: not-allowed; }
+.formpage__form .cf7-area-credit { display: block; margin-top: 4px; font-size: 11px; font-weight: 400; color: #9aa6b6; }
+@media (max-width: 480px) {
+  .formpage__form .cf7-area-list,
+  .formpage__form .cf7-area-city { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  .formpage__form .cf7-area-list { padding: 8px; }
+  .formpage__form .cf7-area-city { padding: 6px 8px; }
+  .formpage__form .cf7-area-opt { font-size: 13px; }
+}
+
 /* 同意欄（[acceptance]）：チェックを大きく、規約へのリンクはリンクと分かる見た目に */
 .formpage__form .wpcf7-acceptance .wpcf7-list-item { margin: 6px 0 0; }
 .formpage__form .wpcf7-acceptance input { width: 17px; height: 17px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--brand); }

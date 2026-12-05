@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'TSUNAGU_VER', '1.5.0' );
+define( 'TSUNAGU_VER', '1.5.1' );
 
 require_once get_theme_file_path( 'inc/helpers.php' );
 require_once get_theme_file_path( 'inc/defaults.php' );
@@ -102,9 +102,10 @@ add_filter( 'wpcf7_form_elements', function ( $html ) {
 	return str_replace( array( 'href="#terms"', "href='#terms'" ), 'href="' . esc_url( $url ) . '"', $html );
 } );
 
-/* CF7：選んだ内容で隠れた欄（<div class="cf7-if">）の必須チェックを外す
-   ・隠れた欄の名前は JS が _cf7_hidden_fields（カンマ区切り）で送ってくる
-   ・class:cf7-must を付けた欄（隠れることのある同意欄など）は、表示中なら必須として確認する */
+/* CF7：入力チェックの追加
+   ・選んだ内容で隠れた欄（<div class="cf7-if">）の必須チェックを外す。隠れた欄の名前は JS が _cf7_hidden_fields（カンマ区切り）で送ってくる
+   ・class:cf7-must を付けた欄（隠れることのある同意欄など）は、表示中なら必須として確認する
+   ・class:cf7-area（市区町村を選ぶ欄）は、選んだ数が上限（既定5、class:cf7-max-3 などで変更）を超えていないか確認する */
 add_filter( 'wpcf7_validate', function ( $result, $tags ) {
 	if ( ! class_exists( 'WPCF7_Validation' ) ) return $result;
 	$hidden = array();
@@ -113,15 +114,23 @@ add_filter( 'wpcf7_validate', function ( $result, $tags ) {
 	}
 	$by_name = array();
 	$must    = array();
+	$over    = array();
 	foreach ( (array) $tags as $tag ) {
 		if ( empty( $tag->name ) ) continue;
 		if ( ! isset( $by_name[ $tag->name ] ) ) $by_name[ $tag->name ] = $tag;
 		if ( in_array( $tag->name, $hidden, true ) ) continue;
-		if ( preg_match( '/(^|\s)cf7-must(\s|$)/', (string) $tag->get_class_option() ) && empty( $_POST[ $tag->name ] ) ) { // phpcs:ignore
+		$cls = ' ' . (string) $tag->get_class_option() . ' ';
+		if ( strpos( $cls, ' cf7-must ' ) !== false && empty( $_POST[ $tag->name ] ) ) { // phpcs:ignore
 			$must[] = $tag;
 		}
+		if ( strpos( $cls, ' cf7-area ' ) !== false ) {
+			$max = preg_match( '/ cf7-max-(\d+) /', $cls, $mm ) ? (int) $mm[1] : 5;
+			$val = isset( $_POST[ $tag->name ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $tag->name ] ) ) : ''; // phpcs:ignore
+			$num = count( array_filter( array_map( 'trim', preg_split( '/[、,]/u', $val ) ) ) );
+			if ( $num > $max ) $over[] = array( $tag, $max );
+		}
 	}
-	if ( ! $hidden && ! $must ) return $result;
+	if ( ! $hidden && ! $must && ! $over ) return $result;
 
 	$new = new WPCF7_Validation();
 	foreach ( $result->get_invalid_fields() as $name => $field ) {
@@ -130,6 +139,9 @@ add_filter( 'wpcf7_validate', function ( $result, $tags ) {
 	}
 	foreach ( $must as $tag ) {
 		if ( $new->is_valid( $tag->name ) ) $new->invalidate( $tag, 'チェックを入れてください。' );
+	}
+	foreach ( $over as $o ) {
+		if ( $new->is_valid( $o[0]->name ) ) $new->invalidate( $o[0], '選べるのは' . $o[1] . 'つまでです。' );
 	}
 	return $new;
 }, 20, 2 );

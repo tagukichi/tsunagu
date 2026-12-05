@@ -35,8 +35,9 @@
 オプション　　：[options]
 利用開始希望日：[start-date]
 ご利用者メール：[user-emails]
+キャンペーン　：[campaign]
 年額合計　　　：[total-amount]（税別・画面上の自動計算）
-導入費用　　　：50,000円（初回のみ・税別）
+導入費用　　　：[initial-fee]（初回のみ・税別）
 利用規約　　　：同意済み
 [/if]
 ──────────────
@@ -85,8 +86,9 @@
 オプション　　：[options]
 利用開始希望日：[start-date]
 ご利用者メール：[user-emails]
+キャンペーン　：[campaign]
 年額合計　　　：[total-amount]（税別）
-導入費用　　　：50,000円（初回のみ・税別）
+導入費用　　　：[initial-fee]（初回のみ・税別）
 
 ■ ご契約者情報
 会社名　　　　：[company]

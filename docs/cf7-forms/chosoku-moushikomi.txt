@@ -34,13 +34,20 @@
 [checkbox* plan use_label_element exclusive class:cf7-stack "Sプラン（〜4名）　月額12,000円／年額144,000円" "Mプラン（5〜7名）　月額18,000円／年額216,000円" "Lプラン（8〜10名）　月額24,000円／年額288,000円" "メガプラン（11名〜）　月額30,000円〜／年額360,000円〜"]</p>
 
 <p>オプション（複数選択可）<br>
-[checkbox options use_label_element class:cf7-stack "資料格納（10GB）　月額2,500円／年額30,000円" "Excel書式に自動出力　月額2,500円／年額30,000円" "利用レポート　月額1,500円／年額18,000円" "AIコンシェルジュ　月額500円／年額6,000円" "広告枠の掲載　月額50,000円／年額600,000円"]</p>
+[checkbox options use_label_element class:cf7-stack "資料格納（10GB）　月額2,500円／年額30,000円" "Excel書式に自動出力　月額2,500円／年額30,000円" "利用レポート　月額1,500円／年額18,000円" "AIコンシェルジュ　月額500円／年額6,000円（キャンペーン適用で0円）" "広告枠の掲載　月額50,000円／年額600,000円"]</p>
 
 <p>ご希望のご利用開始日<span class="cf7-req">必須</span><br>[date* start-date]</p>
 
 <p>ご利用者のメールアドレス（全員分）<span class="cf7-req">必須</span><br>[text* user-emails placeholder "カンマ区切りで入力（例：a@example.com, b@example.com）"]</p>
 
-<p class="cf7-total">年額合計（税別）<br>[text total-amount readonly class:cf7-total-input placeholder "プランを選ぶと自動で計算されます"]<br><small>※プランとオプションの年額の合計です。別途、導入費用 50,000円（初回のみ）がかかります。</small></p>
+<p>キャンペーン<br>
+[checkbox campaign use_label_element class:cf7-campaign class:cf7-stack "キャンペーンを適用する（導入費用0円・AIコンシェルジュ0円）"]</p>
+
+<div class="cf7-total">
+<p>年額合計（税別）<br>[text total-amount readonly class:cf7-total-input placeholder "プランを選ぶと自動で計算されます"]</p>
+<p>導入費用（初回のみ・税別）<br>[text initial-fee readonly class:cf7-total-input class:cf7-initial-fee "50,000円"]</p>
+<p class="cf7-total__note">※年額合計は、プランとオプションの年額の合計です。導入費用は初回のみかかります。</p>
+</div>
 
 <hr>
 <p>利用規約<span class="cf7-req">必須</span><br>[acceptance terms-agree optional class:cf7-must]「<a href="#terms" target="_blank" rel="noopener">調速利用規約</a>」の内容に同意します[/acceptance]</p>
