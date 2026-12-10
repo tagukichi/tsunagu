@@ -8,6 +8,17 @@
 2. テスト用の管理表に、依頼サイトから1件書き込めることを確かめる
 3. 書き込めなかった場合の進め方を決める
 
+## 最初に確認：管理表の置き場所
+
+もらったリンク（`tsunaguvl-my.sharepoint.com/personal/h-arai_venture-link_info/...`）は、SharePointのチームサイトではなく **h-arai さん個人のOneDrive** です。
+
+このまま進めると、アプリに書き込みを許可する範囲が **h-arai さんのOneDrive全体**（個人のファイルも含む）になります。また、h-arai さんのアカウントを消すと管理表も消えます。
+
+- **おすすめ**：チームサイト（`tsunaguvl.sharepoint.com/sites/...`）があれば、手順に入る前にテスト用と本番の管理表をそこへ「移動」してもらう。移動は数分で終わり、中身と数式はそのままです。チームサイトがなければ、SharePointで新しく作ってもらう（5分ほど）
+- **移動できない場合**：OneDriveのまま進める。その場合は「h-arai さんのOneDrive全体に書き込める」ことを先方に伝えて了承をもらう。また、OneDriveに対するこの許可の付け方は公式の説明が少なく、手順Dで断られる可能性がある
+
+どちらにするかで、ひな形の「① サイトID」の行が変わります（ひな形に両方あります）。
+
 ## 前日までの準備
 
 - [ ] 値の受け渡し用のGoogleドキュメントを作る（共有は先方の管理者と田口さんの2人だけ。「リンクを知っている全員」にしない）。中身は末尾の「Googleドキュメントのひな形」を貼り、SharePointのURLから `{テナント}` と `{サイト名}` を埋めておく
@@ -29,7 +40,7 @@
 ## 最初に説明すること
 
 1. 依頼サイトが管理表に行を足すための「連携用のアプリ」を、M365に1つ登録します。
-2. 許可するのは、管理表があるSharePointサイト1つだけです。メール、Teams、ほかのサイトにはアクセスできません。
+2. 許可するのは、管理表があるSharePointサイト1つだけです（OneDriveのまま進める場合は、h-arai さんのOneDrive全体）。メール、Teams、ほかのサイトにはアクセスできません。
 3. 先方の管理画面でアプリを削除すれば、いつでも止められます。
 4. シークレット（パスワードにあたる値）の期限は24か月で、期限前に入れ替えが必要です。
 5. Microsoftの公式資料では、この方式でのExcelへの書き込みは「対応外」です。動くかどうかを今日試し、だめなら別の方式に切り替えます。
@@ -142,7 +153,7 @@ Graph エクスプローラーはMicrosoftの公式ツールで、画面は英�
 
 ## Googleドキュメントのひな形
 
-前日に `{テナント}` と `{サイト名}` を埋めておきます。SharePointのURLが `https://abc.sharepoint.com/sites/kanri/...` なら、`{テナント}` は `abc`、`{サイト名}` は `kanri` です。
+テナント名は `tsunaguvl` です。チームサイトに移動した場合は、移動先のURL（`https://tsunaguvl.sharepoint.com/sites/〇〇/...`）の `〇〇` を `{サイト名}` に入れます。
 
 ```
 ■ 先方に貼ってもらう値
@@ -156,8 +167,11 @@ Graph エクスプローラーはMicrosoftの公式ツールで、画面は英�
 
 ■ Graph エクスプローラーに貼る文
 
-① サイトID（GET）
-https://graph.microsoft.com/v1.0/sites/{テナント}.sharepoint.com:/sites/{サイト名}
+① サイトID（GET）※どちらか一方
+チームサイトに移動した場合：
+https://graph.microsoft.com/v1.0/sites/tsunaguvl.sharepoint.com:/sites/{サイト名}
+OneDriveのまま進める場合：
+https://graph.microsoft.com/v1.0/sites/tsunaguvl-my.sharepoint.com:/personal/h-arai_venture-link_info
 
 ② 書き込み許可（POST）
 URL：
@@ -173,4 +187,7 @@ Request body：
 
 ③ ファイル検索（GET）
 https://graph.microsoft.com/v1.0/sites/{サイトID}/drive/root/search(q='VL管理表')
+
+④ ③で見つからないとき（OneDriveのまま進める場合のテスト用ファイル。共有リンクから直接調べる）
+https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly90c3VuYWd1dmwtbXkuc2hhcmVwb2ludC5jb20vOng6L2cvcGVyc29uYWwvaC1hcmFpX3ZlbnR1cmUtbGlua19pbmZvL0lRRGJ5Q2FQN25oVlQ0OTBNbmxiaGZ1WEFVcW9FSzJrT1FpU0NCR00tSWFRazRn/driveItem?$select=id,name,parentReference
 ```
