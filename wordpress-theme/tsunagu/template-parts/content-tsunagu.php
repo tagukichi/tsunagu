@@ -5,7 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 $d        = tsunagu_defaults();
 $topics   = tsunagu_topics( $d['topics'] );
 $order_pc = tsunagu_card_order( 'cards_order_pc', $d['cards_order_pc'] );
-$order_sp = tsunagu_card_order( 'cards_order_sp', $d['cards_order_sp'] );
+// スマホの並び順：空欄ならPCと同じ順（上から、PCの左上→右→次の段の順）
+$sp_raw   = trim( (string) tsunagu_field( 'cards_order_sp', $d['cards_order_sp'] ) );
+$order_sp = ( $sp_raw === '' ) ? $order_pc : tsunagu_card_order( 'cards_order_sp', $d['cards_order_sp'] );
 ?>
 
 <main>

@@ -24,7 +24,7 @@ function tsunagu_defaults() {
 
 		// カードの並び順（カード番号をカンマ区切り。PC＝左上から右へ、スマホ＝上から）
 		'cards_order_pc' => '6,3,4,5,1,2',
-		'cards_order_sp' => '1,2,6,3,4,5',
+		'cards_order_sp' => '',            // 空欄＝PCと同じ順
 
 		// TOPIC
 		'topics' => array(
