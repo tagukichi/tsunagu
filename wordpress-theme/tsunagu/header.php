@@ -2,17 +2,18 @@
 /** 共通ヘッダー（サイトヘッダー付き） */
 if ( ! defined( 'ABSPATH' ) ) exit;
 $d       = tsunagu_defaults();
-$logo    = tsunagu_image_url( 'site_logo', tsunagu_asset( 'img/tsunaglogo.png' ) );
-$title   = tsunagu_field( 'header_title', $d['header_title'] );
-$co_l    = tsunagu_field( 'header_company_label', $d['header_company_label'] );
-$co_u    = tsunagu_field( 'header_company_url', '' );
-$forms_l = tsunagu_field( 'header_forms_label', $d['header_forms_label'] );
+$top     = tsunagu_top_page_id(); // ヘッダーの項目は、どのページでもTOPページの設定を使う
+$logo    = tsunagu_image_url( 'site_logo', tsunagu_asset( 'img/tsunaglogo.png' ), $top );
+$title   = tsunagu_field( 'header_title', $d['header_title'], $top );
+$co_l    = tsunagu_field( 'header_company_label', $d['header_company_label'], $top );
+$co_u    = tsunagu_field( 'header_company_url', '', $top );
+$forms_l = tsunagu_field( 'header_forms_label', $d['header_forms_label'], $top );
 // 「指定書式」のメニュー（ファイル未設定でも、設定場所が分かるよう表示する）
 $sheets = array();
 foreach ( array( 1, 2, 3 ) as $i ) {
-	$label = tsunagu_field( "header_ext{$i}_label", $d[ "header_ext{$i}_label" ] );
+	$label = tsunagu_field( "header_ext{$i}_label", $d[ "header_ext{$i}_label" ], $top );
 	if ( $label ) {
-		$sheets[] = array( 'label' => $label, 'url' => tsunagu_file_url( "header_ext{$i}_file", '' ) ?: '#' );
+		$sheets[] = array( 'label' => $label, 'url' => tsunagu_file_url( "header_ext{$i}_file", '', $top ) ?: '#' );
 	}
 }
 // トップページではページ名を見出し（h1）に

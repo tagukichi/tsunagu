@@ -5,10 +5,36 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-/** テキスト/HTML系：ACF値が空なら既定値を返す */
-function tsunagu_field( $name, $default = '' ) {
+/**
+ * TOPページ（依頼ページ）の固定ページID
+ * 「設定 → 表示設定」でホームに指定した固定ページ。指定がなければ「つなぐ 依頼ページ」テンプレートのページ。
+ * ヘッダー・フッターの共通項目（ロゴ・運営会社紹介・指定書式・問い合わせ先など）は、どのページでもここから読む。
+ */
+function tsunagu_top_page_id() {
+	static $id = null;
+	if ( $id !== null ) return $id;
+	$id = 0;
+	if ( get_option( 'show_on_front' ) === 'page' ) $id = (int) get_option( 'page_on_front' );
+	if ( ! $id ) {
+		$p = get_posts( array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'numberposts' => 1,
+			'fields'      => 'ids',
+			'meta_key'    => '_wp_page_template',
+			'meta_value'  => 'template-tsunagu.php',
+			'orderby'     => 'ID',
+			'order'       => 'ASC',
+		) );
+		if ( $p ) $id = (int) $p[0];
+	}
+	return $id;
+}
+
+/** テキスト/HTML系：ACF値が空なら既定値を返す（$post_id を省略すると表示中のページの値） */
+function tsunagu_field( $name, $default = '', $post_id = false ) {
 	if ( function_exists( 'get_field' ) ) {
-		$v = get_field( $name );
+		$v = get_field( $name, $post_id ? $post_id : false );
 		if ( $v !== null && $v !== false && $v !== '' ) {
 			return $v;
 		}
@@ -23,9 +49,9 @@ function tsunagu_url( $name, $default = '#' ) {
 }
 
 /** 画像系：ACF画像（array/URL/ID）→URL文字列。空なら既定URL */
-function tsunagu_image_url( $name, $default = '' ) {
+function tsunagu_image_url( $name, $default = '', $post_id = false ) {
 	if ( function_exists( 'get_field' ) ) {
-		$v = get_field( $name );
+		$v = get_field( $name, $post_id ? $post_id : false );
 		if ( is_array( $v ) && ! empty( $v['url'] ) ) return $v['url'];
 		if ( is_string( $v ) && $v !== '' )           return $v;
 		if ( is_numeric( $v ) ) {
@@ -37,8 +63,8 @@ function tsunagu_image_url( $name, $default = '' ) {
 }
 
 /** ファイル系（PDF等）：ACFファイル（array/URL/ID）→URL文字列。空なら既定URL */
-function tsunagu_file_url( $name, $default = '' ) {
-	return tsunagu_image_url( $name, $default ); // 取り出しロジックは画像と同じ
+function tsunagu_file_url( $name, $default = '', $post_id = false ) {
+	return tsunagu_image_url( $name, $default, $post_id ); // 取り出しロジックは画像と同じ
 }
 
 /** テーマ内アセットのURL */

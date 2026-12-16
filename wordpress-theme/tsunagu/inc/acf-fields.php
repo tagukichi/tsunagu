@@ -124,15 +124,11 @@ add_action( 'acf/init', function () {
 		'key'      => 'group_tsunagu_page',
 		'title'    => 'つなぐ依頼ページ',
 		'fields'   => $fields,
-		// 依頼ページテンプレート、フロントページ、またはログイン/フォーム以外の任意の固定ページで表示
+		// TOPページ（ホームに指定した固定ページ／依頼ページテンプレート）の編集画面だけに表示。
+		// ヘッダー・フッターの共通項目は、どのページでもTOPページの値を使う（tsunagu_top_page_id）
 		'location' => array(
 			array( array( 'param' => 'post_template', 'operator' => '==', 'value' => 'template-tsunagu.php' ) ),
 			array( array( 'param' => 'page_type', 'operator' => '==', 'value' => 'front_page' ) ),
-			array(
-				array( 'param' => 'post_type', 'operator' => '==', 'value' => 'page' ),
-				array( 'param' => 'post_template', 'operator' => '!=', 'value' => 'template-login.php' ),
-				array( 'param' => 'post_template', 'operator' => '!=', 'value' => 'template-form.php' ),
-			),
 		),
 		'position' => 'normal',
 		'style'    => 'default',
