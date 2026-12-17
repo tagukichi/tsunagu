@@ -78,6 +78,11 @@ class Mock_Excel {
 		if ( in_array( $auth, $this->revoked, true ) ) return $this->json( 401, array( 'error' => array( 'code' => 'InvalidAuthenticationToken', 'message' => 'Access token has expired.' ) ) );
 
 		$p     = parse_url( $url );
+		// ファイルの情報（Excel の機能を使わない読み取り）
+		if ( strpos( $p['path'], '/workbook/' ) === false ) {
+			$this->calls[] = $method . ' ITEM ' . $p['path'];
+			return $this->json( 200, array( 'id' => 'item', 'name' => 'test.xlsx' ) );
+		}
 		$path  = rawurldecode( substr( $p['path'], strpos( $p['path'], '/workbook/' ) + 10 ) );
 		$query = array();
 		if ( ! empty( $p['query'] ) ) parse_str( str_replace( '$', '__', $p['query'] ), $query );

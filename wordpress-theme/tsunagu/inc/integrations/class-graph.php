@@ -98,11 +98,21 @@ class Tsunagu_Graph {
 		return $v;
 	}
 
-	public function workbook_url( $path ) {
+	/** 管理表ファイルの URL。ドライブIDがあってもサイト経由で指定する（Sites.Selected の許可をサイト単位で判定させるため） */
+	public function item_url() {
 		$drive = ! empty( $this->cfg['drive_id'] )
 			? '/drives/' . $this->id( 'drive_id' )
-			: '/sites/' . $this->id( 'site_id' ) . '/drive';
-		return self::BASE . $drive . '/items/' . $this->id( 'item_id' ) . '/workbook/' . ltrim( $path, '/' );
+			: '/drive';
+		return self::BASE . '/sites/' . $this->id( 'site_id' ) . $drive . '/items/' . $this->id( 'item_id' );
+	}
+
+	public function workbook_url( $path ) {
+		return $this->item_url() . '/workbook/' . ltrim( $path, '/' );
+	}
+
+	/** ファイルの情報（名前など）を読む。Excel の機能を使わないので、サイトへの許可だけを確かめられる */
+	public function file_info() {
+		return $this->send( 'GET', $this->item_url() . '?$select=id,name,webUrl', null );
 	}
 
 	private function token_key() {
@@ -149,6 +159,11 @@ class Tsunagu_Graph {
 			foreach ( $query as $k => $v ) $q[] = $k . '=' . rawurlencode( $v );
 			$url .= '?' . implode( '&', $q );
 		}
+		return $this->send( $method, $url, $body );
+	}
+
+	/** 送信（401 ならトークンを取り直して1回だけ再試行） */
+	private function send( $method, $url, $body ) {
 		for ( $try = 0; $try < 2; $try++ ) {
 			$headers = array( 'Authorization' => 'Bearer ' . $this->token( $try > 0 ), 'Accept' => 'application/json' );
 			$payload = null;

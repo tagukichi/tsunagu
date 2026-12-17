@@ -406,6 +406,18 @@ function tsunagu_xl_connection_test() {
 	} catch ( Tsunagu_Graph_Error $e ) {
 		return array( 'ok' => false, 'time' => time(), 'lines' => array( array( 'ng', $e->getMessage() ) ) );
 	}
+	// ファイルそのものが見えるか（Excel の機能を使わない読み取り）。ここが通って表だけ失敗するなら、
+	// サイトへの許可は有効で、Excel の操作がアプリ専用の権限では断られている。
+	$file_ok = false;
+	try {
+		$f       = $graph->file_info();
+		$file_ok = true;
+		$lines[] = array( 'ok', 'ファイル「' . ( isset( $f['name'] ) ? $f['name'] : '?' ) . '」を見られました（サイトへの許可・サイトID・ドライブID・ファイルIDは正しい）。' );
+	} catch ( Tsunagu_Graph_Error $e ) {
+		$ok      = false;
+		$lines[] = array( 'ng', 'ファイルを見られません：' . $e->getMessage() . ' サイトへの書き込み許可（手順D）と、サイトID・ドライブID・ファイルIDを確認してください。' );
+	}
+	$table_auth_ng = false;
 	$s   = tsunagu_xl_settings();
 	$map = tsunagu_xl_map();
 	foreach ( $map['tables'] as $tkey => $t ) {
@@ -435,7 +447,11 @@ function tsunagu_xl_connection_test() {
 		} catch ( Tsunagu_Graph_Error $e ) {
 			$ok      = false;
 			$lines[] = array( 'ng', 'テーブル「' . $t['table'] . '」：' . $e->getMessage() );
+			if ( in_array( (int) $e->http, array( 401, 403 ), true ) ) $table_auth_ng = true;
 		}
+	}
+	if ( $file_ok && $table_auth_ng ) {
+		$lines[] = array( 'warn', 'ファイルは見えるのに、Excel の表の読み取りだけ権限エラーになっています。アプリ専用の権限では Excel を操作できない可能性が高いです（連携専用アカウント方式への切り替えを検討）。' );
 	}
 	return array( 'ok' => $ok, 'time' => time(), 'lines' => $lines );
 }
