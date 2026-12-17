@@ -401,8 +401,20 @@ function tsunagu_xl_connection_test() {
 	$ok    = true;
 	try {
 		$graph->forget_token();
-		$graph->token( true );
+		$tok     = $graph->token( true );
 		$lines[] = array( 'ok', 'アクセストークンを取得できました（テナント・クライアントID・シークレットは正しい）。' );
+		// トークンに入っている権限（roles）を表示する。トークンそのものは表示しない。
+		$parts  = explode( '.', (string) $tok );
+		$claims = isset( $parts[1] ) ? json_decode( base64_decode( strtr( $parts[1], '-_', '+/' ) ), true ) : null;
+		if ( is_array( $claims ) ) {
+			$roles = isset( $claims['roles'] ) && is_array( $claims['roles'] ) ? $claims['roles'] : array();
+			$appid = isset( $claims['appid'] ) ? (string) $claims['appid'] : '';
+			if ( in_array( 'Sites.Selected', $roles, true ) ) {
+				$lines[] = array( 'ok', 'アプリの権限：' . implode( '、', $roles ) . '（管理者の同意は済んでいる）。アプリのクライアントID：' . $appid );
+			} else {
+				$lines[] = array( 'ng', 'アプリの権限に Sites.Selected がありません（今ある権限：' . ( $roles ? implode( '、', $roles ) : 'なし' ) . '）。Entra の「API のアクセス許可」で、Microsoft Graph の「アプリケーションの許可」の Sites.Selected を追加し、管理者の同意を与えてください（手順C）。アプリのクライアントID：' . $appid );
+			}
+		}
 	} catch ( Tsunagu_Graph_Error $e ) {
 		return array( 'ok' => false, 'time' => time(), 'lines' => array( array( 'ng', $e->getMessage() ) ) );
 	}
